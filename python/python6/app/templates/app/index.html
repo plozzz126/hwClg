@@ -1,0 +1,31 @@
+{% extends 'app/base.html' %}
+
+{% block title %}
+Список книг
+{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>Список книг</h1>
+        <a class="button" href="/addbook/">+ Добавить книгу</a>
+    </div>
+    <p class="book-count">Книг в каталоге: <strong>{{ books|length }}</strong></p>
+    <div class="book-grid">
+    {% for book in books %}
+        <article class="book-card">
+            {% if book.is_read %}
+                <span class="status status-read">Прочитана</span>
+            {% else %}
+                <span class="status status-unread">Ещё не прочитана</span>
+            {% endif %}
+            <h2>{{ book.title }}</h2>
+            <p class="book-author">{{ book.author }}</p>
+            <p class="book-description">{{ book.description }}</p>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <p>Вы пока не добавили ни одной книги.</p>
+        </div>
+    {% endfor %}
+    </div>
+{% endblock %}

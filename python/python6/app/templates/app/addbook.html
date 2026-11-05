@@ -1,0 +1,16 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Добавить книгу{% endblock %}
+
+{% block content %}
+    <section class="form-page">
+    <a class="back-link" href="/">← Вернуться к списку книг</a>
+    <h1>Добавить книгу</h1>
+    <form class="book-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button" type="submit">Добавить книгу</button>
+    </form>
+
+    </section>
+{% endblock %}
