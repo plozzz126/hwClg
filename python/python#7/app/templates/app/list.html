@@ -1,0 +1,35 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Афиша мероприятий{% endblock %}
+
+{% block content %}
+<h1>Афиша мероприятий</h1>
+<a class="btn" href="{% url 'add' %}">Добавить мероприятие</a>
+
+<form method="get" class="filter">
+    <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию">
+    <select name="category">
+        <option value="">Все категории</option>
+        {% for c in categories %}
+            <option value="{{ c.id }}" {% if cat == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Найти</button>
+    <a href="{% url 'home' %}">Сбросить</a>
+</form>
+
+{% for e in events %}
+    <div class="card">
+        <h3>{{ e.title }}</h3>
+        <p>{{ e.category }} · {{ e.date|date:"d.m.Y H:i" }} · {{ e.place }}</p>
+        <p>{% if e.price == 0 %}Бесплатно{% else %}{{ e.price }} ₽{% endif %}</p>
+        <a href="{% url 'detail' e.pk %}">Подробнее</a>
+    </div>
+{% empty %}
+    {% if q or cat %}
+        <p>По вашему запросу ничего не найдено</p>
+    {% else %}
+        <p>Мероприятий пока нет</p>
+    {% endif %}
+{% endfor %}
+{% endblock %}

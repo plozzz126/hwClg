@@ -1,0 +1,7 @@
+body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 15px; line-height: 1.5; }
+.card { border: 1px solid #ccc; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.card h3 { margin: 0 0 6px; }
+.filter { margin: 16px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+input, select, textarea, button { padding: 6px 10px; font-size: 15px; }
+button, .btn { background: #2d6cdf; color: #fff; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; padding: 6px 12px; }
+form p { display: flex; flex-direction: column; max-width: 400px; }

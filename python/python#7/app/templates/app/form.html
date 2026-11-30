@@ -1,0 +1,13 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Добавить мероприятие{% endblock %}
+
+{% block content %}
+<h1>Добавить мероприятие</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+</form>
+<a href="{% url 'home' %}">← Назад</a>
+{% endblock %}

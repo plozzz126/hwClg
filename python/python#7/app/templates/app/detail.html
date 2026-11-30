@@ -1,0 +1,13 @@
+{% extends 'app/base.html' %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ event.title }}</h1>
+<p><b>Категория:</b> {{ event.category }}</p>
+<p><b>Дата и время:</b> {{ event.date|date:"d.m.Y H:i" }}</p>
+<p><b>Место:</b> {{ event.place }}</p>
+<p><b>Стоимость:</b> {% if event.price == 0 %}Бесплатно{% else %}{{ event.price }} ₽{% endif %}</p>
+<div>{{ event.description|linebreaks }}</div>
+<a href="{% url 'home' %}">← К списку мероприятий</a>
+{% endblock %}
