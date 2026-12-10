@@ -1,0 +1,54 @@
+{% load shop %}{% if cart %}
+    <ul class="mini-cart">
+        {% for item in cart %}
+            {% with product=item.product %}
+            <li class="mini-cart__item" style="--i: {{ forloop.counter0 }}">
+                <a href="{{ product.get_absolute_url }}" class="mini-cart__media">{% include "main/partials/product_media.html" %}</a>
+                <div class="mini-cart__info">
+                    <a href="{{ product.get_absolute_url }}" class="mini-cart__name">{{ product.name }}</a>
+                    <span class="mini-cart__price">{{ product.price|money }}</span>
+                    <form class="stepper stepper--sm" method="post" action="{% url 'cart_add' product.pk %}" data-cart-form>
+                        {% csrf_token %}
+                        <input type="hidden" name="override" value="1">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" aria-label="Уменьшить"><svg><use href="#i-minus"/></svg></button>
+                        <output>{{ item.quantity }}</output>
+                        <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" aria-label="Увеличить"><svg><use href="#i-plus"/></svg></button>
+                    </form>
+                </div>
+                <div class="mini-cart__side">
+                    <span class="mini-cart__total">{{ item.total_price|money }}</span>
+                    <form method="post" action="{% url 'cart_remove' product.pk %}" data-cart-form>
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="icon-btn icon-btn--sm" type="submit" aria-label="Удалить «{{ product.name }}»"><svg><use href="#i-trash"/></svg></button>
+                    </form>
+                </div>
+            </li>
+            {% endwith %}
+        {% endfor %}
+    </ul>
+    <div class="drawer__foot">
+        <div class="free-ship" style="--p: {% widthratio cart.total_price 20000 100 %}">
+            {% if cart.total_price >= 20000 %}
+                <p><svg><use href="#i-truck"/></svg> Доставка будет бесплатной</p>
+            {% else %}
+                <p><svg><use href="#i-truck"/></svg> До бесплатной доставки — 20&nbsp;000&nbsp;₸</p>
+            {% endif %}
+            <span class="free-ship__bar"><i></i></span>
+        </div>
+        <div class="drawer__sum">
+            <span>Итого</span>
+            <strong>{{ cart.total_price|money }}</strong>
+        </div>
+        <a href="{% url 'orders:create_order' %}" class="btn btn--accent btn--block btn--lg">Оформить заказ <svg><use href="#i-arrow"/></svg></a>
+        <a href="{% url 'cart_detail' %}" class="btn btn--ghost btn--block">Открыть корзину</a>
+    </div>
+{% else %}
+    <div class="empty empty--drawer">
+        <div class="empty__icon"><svg><use href="#i-bag"/></svg></div>
+        <h3>Корзина пуста</h3>
+        <p>Загляните в каталог — там много интересного.</p>
+        <a href="{% url 'main' %}#catalog" class="btn btn--accent" data-drawer-close>В каталог <svg><use href="#i-arrow"/></svg></a>
+    </div>
+{% endif %}

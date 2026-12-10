@@ -1,0 +1,52 @@
+{% extends "main/base.html" %}
+{% load shop %}
+
+{% block title %}Заказ №{{ order.pk }} оформлен{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <ol class="steps" aria-label="Этапы покупки">
+        <li class="is-done"><span><svg><use href="#i-check"/></svg></span> Корзина</li>
+        <li class="is-done"><span><svg><use href="#i-check"/></svg></span> Оформление</li>
+        <li class="is-active"><span>3</span> Готово</li>
+    </ol>
+
+    <section class="success">
+        <div class="confetti" aria-hidden="true">{% for _ in "123456789012345678" %}<i style="--n: {{ forloop.counter }}"></i>{% endfor %}</div>
+        <div class="success__check" aria-hidden="true">
+            <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="m15 27 7 7 15-16"/></svg>
+        </div>
+        <h1 class="success__title">Заказ №{{ order.pk }} оформлен</h1>
+        <p class="success__lead">{{ order.first_name }}, спасибо за заказ! Мы свяжемся с вами для подтверждения.</p>
+        <span class="status-pill"><span class="dot"></span> Статус: {{ order.get_status_display }}</span>
+
+        <div class="receipt">
+            <div class="receipt__head">
+                <span>Товар</span><span>Цена</span><span>Кол-во</span><span>Сумма</span>
+            </div>
+            {% for item in order.items.all %}
+                <div class="receipt__row" style="--i: {{ forloop.counter0 }}">
+                    <span class="receipt__name">
+                        <span class="receipt__media">{% include "main/partials/product_media.html" with product=item.product %}</span>
+                        {{ item.product.name }}
+                    </span>
+                    <span data-label="Цена">{{ item.price|money }}</span>
+                    <span data-label="Кол-во">× {{ item.quantity }}</span>
+                    <strong data-label="Сумма">{{ item.get_cost|money }}</strong>
+                </div>
+            {% endfor %}
+            <div class="receipt__total">
+                <span>Итого за товары</span>
+                <strong>{{ order.get_total_cost|money }}</strong>
+            </div>
+            <dl class="receipt__meta">
+                <div><dt>Получатель</dt><dd>{{ order.first_name }} {{ order.last_name }}</dd></div>
+                <div><dt>Телефон</dt><dd>{{ order.phone }}</dd></div>
+                <div><dt>Адрес</dt><dd>{{ order.city }}, {{ order.address }}</dd></div>
+            </dl>
+        </div>
+
+        <a href="{% url 'main' %}" class="btn btn--accent btn--lg">Вернуться в каталог <svg><use href="#i-arrow"/></svg></a>
+    </section>
+</div>
+{% endblock %}

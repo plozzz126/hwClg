@@ -1,0 +1,1 @@
+{% load shop %}{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="{{ loading|default:'lazy' }}" decoding="async">{% else %}<div class="ph" style="--h: {{ product.pk|hue }}" role="img" aria-label="{{ product.name }}"><span class="ph__blob"></span><span class="ph__text">{{ product.name|initials }}</span></div>{% endif %}

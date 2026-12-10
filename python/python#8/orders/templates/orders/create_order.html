@@ -1,0 +1,81 @@
+{% extends "main/base.html" %}
+{% load shop %}
+
+{% block title %}Оформление заказа — {{ store_name }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <ol class="steps" aria-label="Этапы покупки">
+        <li class="is-done"><a href="{% url 'cart_detail' %}"><span><svg><use href="#i-check"/></svg></span> Корзина</a></li>
+        <li class="is-active"><span>2</span> Оформление</li>
+        <li><span>3</span> Готово</li>
+    </ol>
+    <h1 class="page__title">Оформление заказа</h1>
+    <p class="page__lead">Выберите товары и заполните данные для доставки. Все цены указаны в тенге (₸).</p>
+
+    <form method="post" class="split checkout" novalidate data-checkout>
+        {% csrf_token %}
+        <div class="checkout__main">
+            <fieldset class="panel reveal">
+                <legend class="panel__title"><span class="panel__num">01</span> Товары</legend>
+                <p class="hint">Можно выбрать до трёх разных товаров. Необязательные строки оставьте без изменений.</p>
+                {% if cart_overflow %}
+                    <p class="notice">В корзине больше {{ max_items }} разных товаров — в этот заказ попадут первые {{ max_items }}. Остальные можно оформить отдельным заказом.</p>
+                {% endif %}
+                {% for hidden_field in item_formset.management_form %}{{ hidden_field }}{% endfor %}
+                {% if item_formset.management_form.errors %}
+                    <p class="errorlist">Форма устарела. <a href="{% url 'orders:create_order' %}">Обновите страницу</a> и повторите заказ.</p>
+                {% endif %}
+                {{ item_formset.non_form_errors }}
+                <div class="item-rows">
+                {% for item_form in item_formset %}
+                    <div class="item-row" data-item-row>
+                        <span class="item-row__num">{{ forloop.counter }}</span>
+                        {{ item_form.non_field_errors }}
+                        {% for field in item_form %}
+                            <div class="field{% if field.errors %} has-error{% endif %} field--{{ field.name }}">
+                                {{ field.label_tag }}
+                                {% if field.widget_type == "select" %}<span class="select select--block">{{ field }}</span>{% else %}{{ field }}{% endif %}
+                                {{ field.errors }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                </div>
+            </fieldset>
+
+            <fieldset class="panel reveal">
+                <legend class="panel__title"><span class="panel__num">02</span> Контакты и доставка</legend>
+                {{ form.non_field_errors }}
+                <div class="fields">
+                    {% for field in form %}
+                        <div class="field{% if field.errors %} has-error{% endif %} field--{{ field.name }}">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+                            {{ field.errors }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        </div>
+
+        <aside class="summary checkout__summary reveal">
+            <h2 class="summary__title">Ваш заказ</h2>
+            <ul class="summary__lines" data-summary-lines>
+                <li class="summary__placeholder">Выберите товары слева</li>
+            </ul>
+            <div class="summary__total"><span>Итого</span><strong data-summary-total>—</strong></div>
+            <p class="hint">После оформления мы свяжемся с вами, чтобы уточнить доставку и оплату.</p>
+            <button type="submit" class="btn btn--accent btn--lg btn--block" data-submit>
+                Подтвердить заказ <svg><use href="#i-arrow"/></svg>
+            </button>
+            <ul class="summary__trust">
+                <li><svg><use href="#i-shield"/></svg> Оплата при получении</li>
+                <li><svg><use href="#i-truck"/></svg> Доставка 1–3 дня</li>
+            </ul>
+        </aside>
+    </form>
+    {{ prices|json_script:"checkout-prices" }}
+</div>
+{% endblock %}

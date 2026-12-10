@@ -1,0 +1,21 @@
+{% load shop %}<article class="card reveal" style="--i: {{ forloop.counter0|default:0 }}">
+    <div class="card__visual">
+        <a href="{{ product.get_absolute_url }}" class="card__media" data-spotlight data-fly-source{% if transition %} style="view-transition-name: product-{{ product.pk }}"{% endif %} tabindex="-1" aria-hidden="true">
+            {% include "main/partials/product_media.html" %}
+        </a>
+        <form class="card__quick" method="post" action="{% url 'cart_add' product.pk %}" data-cart-form>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="card__add" type="submit" aria-label="Добавить «{{ product.name }}» в корзину">
+                <svg><use href="#i-plus"/></svg><span>В корзину</span>
+            </button>
+        </form>
+    </div>
+    <div class="card__body">
+        <div class="card__meta">
+            <span class="card__cat">{{ product.category.name }}</span>
+            <span class="card__price">{{ product.price|money }}</span>
+        </div>
+        <h3 class="card__title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    </div>
+</article>

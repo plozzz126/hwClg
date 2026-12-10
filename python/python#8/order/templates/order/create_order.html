@@ -1,0 +1,36 @@
+{% extends "main/base.html" %}
+
+{% block title %}Оформление заказа{% endblock title %}
+
+{% block content %}
+    <h1>Оформление заказа</h1>
+    <h2>Состав заказа</h2>
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th scope="col">Товар</th>
+                <th scope="col">Цена</th>
+                <th scope="col">Количество</th>
+                <th scope="col">Стоимость позиции</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr class="cart-item-row">
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.product.price }} ₽</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.total_price }} ₽</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><strong>Общая сумма: {{ total_price }} ₽</strong></p>
+
+    <form method='post'>
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Оформить заказ</button>
+    </form>
+{% endblock content %}
