@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Фитнес-клуб{% endblock %}</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'training_list' %}">Расписание</a> |
+        {% if user.is_authenticated %}
+            <a href="{% url 'my_bookings' %}">Мои записи</a> |
+            {{ user.username }}
+            <form method="post" action="{% url 'logout' %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Войти</a>
+        {% endif %}
+    </nav>
+    <hr>
+
+    {% for message in messages %}
+        <p style="color: {% if message.tags == 'error' %}red{% else %}green{% endif %}"><b>{{ message }}</b></p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+</body>
+</html>

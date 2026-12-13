@@ -1,0 +1,25 @@
+{% extends "app/base.html" %}
+{% block title %}Мои записи{% endblock %}
+
+{% block content %}
+    <h1>Мои записи</h1>
+
+    {% for booking in bookings %}
+        <div style="border:1px solid #ccc; padding:8px; margin-bottom:8px">
+            <p><b><a href="{% url 'training_detail' booking.training.pk %}">{{ booking.training.title }}</a></b></p>
+            <p>Дата: {{ booking.training.start_at|date:"d.m.Y H:i" }}</p>
+            <p>Тренер: {{ booking.training.trainer }}</p>
+            <p>Комментарий: {{ booking.comment|default:"—" }}</p>
+            <p>Статус: {{ booking.get_status_display }}</p>
+
+            {% if booking.can_cancel %}
+                <form method="post" action="{% url 'cancel_booking' booking.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Отменить запись</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>У вас пока нет записей.</p>
+    {% endfor %}
+{% endblock %}

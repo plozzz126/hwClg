@@ -1,0 +1,47 @@
+{% extends "app/base.html" %}
+{% block title %}Расписание тренировок{% endblock %}
+
+{% block content %}
+    <h1>Расписание тренировок</h1>
+
+    <form method="get">
+        <input type="text" name="q" placeholder="Название" value="{{ request.GET.q }}">
+        <select name="direction">
+            <option value="">Все направления</option>
+            {% for value, label in directions %}
+                <option value="{{ value }}" {% if request.GET.direction == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Найти</button>
+    </form>
+
+    {% if summary.count %}
+        <p>
+            Тренировок: {{ summary.count }} |
+            Свободных мест: {{ summary.total }} |
+            Среднее: {{ summary.avg|floatformat:1 }} |
+            Минимум: {{ summary.min }} |
+            Максимум: {{ summary.max }}
+        </p>
+
+        <table border="1" cellpadding="5">
+            <tr>
+                <th>Название</th><th>Направление</th><th>Тренер</th>
+                <th>Дата</th><th>Время</th><th>Мест</th><th>Записей</th>
+            </tr>
+            {% for t in trainings %}
+            <tr>
+                <td><a href="{% url 'training_detail' t.pk %}">{{ t.title }}</a></td>
+                <td>{{ t.get_direction_display }}</td>
+                <td>{{ t.trainer }}</td>
+                <td>{{ t.start_at|date:"d.m.Y" }}</td>
+                <td>{{ t.start_at|time:"H:i" }}</td>
+                <td>{% if t.free_places %}{{ t.free_places }}{% else %}Мест нет{% endif %}</td>
+                <td>{{ t.active_count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Тренировки не найдены</p>
+    {% endif %}
+{% endblock %}

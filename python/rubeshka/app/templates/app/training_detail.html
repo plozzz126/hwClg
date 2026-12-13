@@ -1,0 +1,26 @@
+{% extends "app/base.html" %}
+{% block title %}{{ training.title }}{% endblock %}
+
+{% block content %}
+    <a href="{% url 'training_list' %}">← Назад к расписанию</a>
+
+    <h1>{{ training.title }}</h1>
+    <p>Направление: {{ training.get_direction_display }}</p>
+    <p>Тренер: {{ training.trainer }}</p>
+    <p>Дата: {{ training.start_at|date:"d.m.Y" }}</p>
+    <p>Время: {{ training.start_at|time:"H:i" }}</p>
+    <p>Свободных мест:
+        {% if training.free_places %}{{ training.free_places }}{% else %}Мест нет{% endif %}
+    </p>
+
+    <h2>Запись</h2>
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'book_training' training.pk %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Записаться</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}?next={{ request.path }}">Войдите в аккаунт</a>, чтобы записаться.</p>
+    {% endif %}
+{% endblock %}
