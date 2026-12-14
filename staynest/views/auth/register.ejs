@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<section class="panel narrow">
+  <h1>Регистрация</h1>
+  <% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+  <form method="post" action="/register" class="form">
+    <label>Имя<input name="name" value="<%= values.name || '' %>" required minlength="2" maxlength="80"></label>
+    <%- include('../partials/field-error', { name: 'name' }) %>
+    <label>Email<input type="email" name="email" value="<%= values.email || '' %>" required></label>
+    <%- include('../partials/field-error', { name: 'email' }) %>
+    <label>Пароль (не короче 8 символов)<input type="password" name="password" required minlength="8"></label>
+    <%- include('../partials/field-error', { name: 'password' }) %>
+    <fieldset class="roles">
+      <legend>Я хочу</legend>
+      <label class="radio"><input type="radio" name="role" value="guest" <%= values.role !== 'host' ? 'checked' : '' %>> снимать жильё (гость)</label>
+      <label class="radio"><input type="radio" name="role" value="host" <%= values.role === 'host' ? 'checked' : '' %>> сдавать жильё (хозяин)</label>
+    </fieldset>
+    <%- include('../partials/field-error', { name: 'role' }) %>
+    <button class="btn">Создать аккаунт</button>
+  </form>
+</section>
+<%- include('../partials/foot') %>
