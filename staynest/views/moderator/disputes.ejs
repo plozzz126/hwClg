@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1>Открытые споры</h1>
+<% if (items.length === 0) { %><p class="panel center muted">Открытых споров нет.</p><% } %>
+<div class="list">
+  <% for (const d of items) { %>
+    <a class="list-item list-item--text" href="/bookings/<%= d.booking_id %>">
+      <div><b>Бронь №<%= d.booking_id %> · <%= d.listing_title %></b></div>
+      <div class="muted">Хозяин <%= d.host_name %> → гость <%= d.guest_name %> · претензия <%= formatMoney(d.claim_amount) %> из залога <%= formatMoney(d.deposit_amount) %></div>
+      <div><%= d.reason %></div>
+    </a>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>
