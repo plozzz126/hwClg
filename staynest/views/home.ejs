@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <h1>Квартиры посуточно</h1>
+  <p class="muted">Безопасная сделка с залогом, фото-акты заселения и честный календарь занятости.</p>
+</section>
+
+<form class="filters panel" method="get" action="/">
+  <label>Город<input name="city" value="<%= query.city || '' %>" placeholder="Например, Казань"></label>
+  <label>Заезд<input type="date" name="startDate" value="<%= query.startDate || '' %>"></label>
+  <label>Выезд<input type="date" name="endDate" value="<%= query.endDate || '' %>"></label>
+  <label>Гостей<input type="number" min="1" max="50" name="guests" value="<%= query.guests || '' %>"></label>
+  <label>Цена от<input type="number" min="0" name="priceMin" value="<%= query.priceMin || '' %>"></label>
+  <label>Цена до<input type="number" min="0" name="priceMax" value="<%= query.priceMax || '' %>"></label>
+  <div class="filters__actions">
+    <button class="btn">Найти</button>
+    <a href="/" class="btn btn--ghost">Сбросить</a>
+  </div>
+</form>
+
+<% if (searchError) { %><div class="alert alert--error">Фильтр не применён: <%= searchError %></div><% } %>
+
+<p class="muted">Найдено: <%= total %></p>
+<% const linkQuery = filters.startDate ? `?start=${filters.startDate}&end=${filters.endDate}&guests=${filters.guests || 1}` : ''; %>
+<div class="grid">
+  <% for (const item of items) { %><%- include('partials/listing-card', { item, linkQuery }) %><% } %>
+</div>
+<% if (items.length === 0) { %><p class="panel center muted">Ничего не нашлось. Попробуйте изменить фильтры.</p><% } %>
+
+<% if (pages > 1) { %>
+<nav class="pager">
+  <% for (let p = 1; p <= pages; p++) {
+       const qs = new URLSearchParams({ ...query, page: p }).toString(); %>
+    <a class="<%= p === page ? 'active' : '' %>" href="/?<%= qs %>"><%= p %></a>
+  <% } %>
+</nav>
+<% } %>
+<%- include('partials/foot') %>

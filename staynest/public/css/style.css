@@ -1,0 +1,116 @@
+:root {
+  --bg: #f6f5f2;
+  --panel: #ffffff;
+  --text: #1f2328;
+  --muted: #6b6f76;
+  --line: #e4e2dc;
+  --accent: #0f766e;
+  --accent-dark: #115e59;
+  --danger: #b42318;
+  --warn: #b54708;
+  --ok: #067647;
+  --hold: #f5c26b;
+  --booked: #e8776b;
+  --blocked: #9aa0a6;
+  --external: #8b7bd8;
+  --free: #d8f0e6;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); }
+img { max-width: 100%; display: block; }
+h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+.container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.main { padding-top: 20px; padding-bottom: 40px; min-height: 70vh; }
+.muted { color: var(--muted); }
+.pre { white-space: pre-line; }
+.center { text-align: center; }
+.left { text-align: left; }
+.inline { display: inline; }
+
+/* Шапка и меню (бургер на телефоне) */
+.topbar { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.topbar__inner { display: flex; align-items: center; justify-content: space-between; min-height: 56px; flex-wrap: wrap; }
+.logo { font-weight: 800; font-size: 1.3rem; text-decoration: none; color: var(--text); }
+.logo span { color: var(--accent); }
+.nav { display: none; width: 100%; flex-direction: column; gap: 4px; padding: 8px 0 12px; }
+.nav a, .nav .link-button { text-decoration: none; color: var(--text); padding: 6px 0; text-align: left; }
+.nav__user { color: var(--muted); font-size: .9rem; }
+.nav-toggle { display: none; }
+.nav-burger { width: 32px; height: 32px; display: flex; align-items: center; cursor: pointer; }
+.nav-burger span, .nav-burger span::before, .nav-burger span::after { content: ""; display: block; width: 24px; height: 2px; background: var(--text); position: relative; }
+.nav-burger span::before { top: -7px; position: absolute; }
+.nav-burger span::after { top: 7px; position: absolute; }
+.nav-toggle:checked ~ .nav { display: flex; }
+@media (min-width: 800px) {
+  .nav { display: flex; width: auto; flex-direction: row; align-items: center; gap: 18px; padding: 0; }
+  .nav-burger { display: none; }
+}
+
+/* Кнопки и формы */
+.btn { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+.btn:hover { background: var(--accent-dark); }
+.btn--small { padding: 6px 12px; font-size: .9rem; color: #fff !important; }
+.btn--ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.btn--ghost:hover { background: #e7f3f1; }
+.btn--danger { background: var(--danger); }
+.btn--warn { background: var(--warn); }
+.link-button { background: none; border: 0; font: inherit; color: var(--accent); cursor: pointer; padding: 0; }
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form label, .filters label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+input, textarea, select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); width: 100%; }
+input[type=checkbox], input[type=radio] { width: auto; }
+.radio { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--text) !important; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.row { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .row { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
+.field-error { color: var(--danger); font-size: .85rem; margin-top: -6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+
+/* Панели, сообщения */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.narrow { max-width: 440px; margin: 0 auto; }
+.alert { border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; border: 1px solid; }
+.alert ul { margin: 6px 0 0; padding-left: 18px; }
+.alert--success { background: #ecfdf3; border-color: #abefc6; color: var(--ok); }
+.alert--error { background: #fef3f2; border-color: #fecdca; color: var(--danger); }
+.alert--info { background: #eff8ff; border-color: #b2ddff; color: #175cd3; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+/* Главная и карточки */
+.hero { margin-bottom: 12px; }
+.filters { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.filters label:first-child { grid-column: 1 / -1; }
+.filters__actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+@media (min-width: 900px) {
+  .filters { grid-template-columns: 2fr repeat(5, 1fr); align-items: end; }
+  .filters label:first-child { grid-column: auto; }
+}
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-decoration: none; color: inherit; transition: box-shadow .15s; }
+.card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+.card__img { aspect-ratio: 4 / 3; background: #ddd center / cover; }
+.card__body { padding: 12px; }
+.card__title { font-weight: 600; }
+.card__price { margin-top: 6px; font-weight: 700; }
+.pager { display: flex; gap: 6px; justify-content: center; margin-top: 20px; }
+.pager a { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; background: #fff; }
+.pager a.active { background: var(--accent); color: #fff; }
+
+/* Страница квартиры */
+.gallery { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); margin-bottom: 16px; }
+.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.gallery__main { grid-column: 1 / -1; aspect-ratio: 16 / 9 !important; }
+@media (min-width: 800px) {
+  .gallery { grid-template-columns: 2fr 1fr 1fr; }
+  .gallery__main { grid-column: 1; grid-row: span 2; height: 100%; }
+}
+.listing__layout { display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .listing__layout { grid-template-columns: 1fr 380px; } }
+.price { font-size: 1.1rem; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
+.thumb { width: 120px; font-size: .85rem; }
+.thumb img { width: 120px; height: 90px; object-fit: cover; border-radius: 6px; }
+.footer { border-top: 1px solid var(--line); padding: 20px 0; color: var(--muted); font-size: .9rem; }

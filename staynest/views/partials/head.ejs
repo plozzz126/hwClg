@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> — StayNest</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a href="/" class="logo">Stay<span>Nest</span></a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Меню">
+    <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span></label>
+    <nav class="nav">
+      <a href="/">Квартиры</a>
+      <% if (currentUser) { %>
+        <% if (currentUser.role === 'host') { %>
+          <a href="/my/listings">Мои объявления</a>
+        <% } %>
+        <span class="nav__user"><%= currentUser.name %> · <%= roleName(currentUser.role) %></span>
+        <form method="post" action="/logout" class="inline"><button class="link-button">Выйти</button></form>
+      <% } else { %>
+        <a href="/login">Войти</a>
+        <a href="/register" class="btn btn--small">Регистрация</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main class="container main">
+<% for (const f of flash) { %>
+  <div class="alert alert--<%= f.type %>">
+    <%= f.message %>
+    <% if (f.details && f.details.length) { %>
+      <ul><% for (const d of f.details) { %><li><%= d %></li><% } %></ul>
+    <% } %>
+  </div>
+<% } %>

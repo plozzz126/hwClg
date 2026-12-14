@@ -1,0 +1,8 @@
+<a class="card" href="/listings/<%= item.id %><%= typeof linkQuery !== 'undefined' ? linkQuery : '' %>">
+  <div class="card__img" style="background-image:url('/uploads/<%= item.cover %>')"></div>
+  <div class="card__body">
+    <div class="card__title"><%= item.title %></div>
+    <div class="muted"><%= item.city %> · до <%= item.max_guests %> <%= plural(item.max_guests, 'гостя', 'гостей', 'гостей') %></div>
+    <div class="card__price"><%= formatMoney(item.price_per_night) %> <span class="muted">/ ночь</span></div>
+  </div>
+</a>
