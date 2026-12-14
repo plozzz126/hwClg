@@ -1,0 +1,31 @@
+<section class="panel" id="calendar">
+  <div class="page-head">
+    <h2 class="mt0">Календарь занятости</h2>
+    <div class="cal-nav">
+      <% if (!calendar.isCurrent) { %><a href="?month=<%= calendar.prevMonth %>#calendar" aria-label="Раньше">←</a><% } %>
+      <a href="?month=<%= calendar.nextMonth %>#calendar" aria-label="Позже">→</a>
+    </div>
+  </div>
+  <div class="cal-legend">
+    <% for (const s of ['free', 'hold', 'booked', 'blocked', 'external']) { %>
+      <span><i class="day--<%= s %>"></i><%= STATE_LABELS[s] %></span>
+    <% } %>
+  </div>
+  <div class="cal-months" data-calendar>
+    <% for (const m of calendar.months) { %>
+      <div class="cal">
+        <div class="cal__title"><%= m.title %></div>
+        <div class="cal__grid">
+          <% for (const wd of ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']) { %><div class="cal__wd"><%= wd %></div><% } %>
+          <% for (const c of m.cells) { %>
+            <% if (!c) { %><div></div><% } else { %>
+              <button type="button" class="day day--<%= c.state %>" data-date="<%= c.date %>" data-state="<%= c.state %>"
+                title="<%= c.date %>: <%= c.hint || STATE_LABELS[c.state] %>" <%= c.state === 'past' ? 'disabled' : '' %>><%= Number(c.date.slice(8)) %></button>
+            <% } %>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+  <p class="muted small">Нажмите на свободный день заезда, затем на день выезда — даты подставятся в форму брони. Ночь выезда не занимается.</p>
+</section>

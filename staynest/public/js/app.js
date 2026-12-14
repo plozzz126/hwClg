@@ -33,3 +33,36 @@ if (bookingForm) {
   bookingForm.addEventListener('input', update);
   update();
 }
+
+// Выбор дат в календаре: первый клик — заезд, второй — выезд
+const calendarEl = document.querySelector('[data-calendar]');
+if (calendarEl && bookingForm) {
+  let start = null;
+  const days = [...calendarEl.querySelectorAll('.day[data-date]')];
+  const paint = (s, e) => days.forEach((d) => {
+    const date = d.dataset.date;
+    d.classList.toggle('day--selected', date === s || date === e);
+    d.classList.toggle('day--in-range', Boolean(s && e && date > s && date < e));
+  });
+  calendarEl.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.day[data-date]');
+    if (!btn || btn.dataset.state === 'past') return;
+    const date = btn.dataset.date;
+    if (!start || date <= start) {
+      if (btn.dataset.state !== 'free') return; // заехать в занятый день нельзя
+      start = date;
+      bookingForm.startDate.value = date;
+      bookingForm.endDate.value = '';
+      paint(start, null);
+    } else {
+      // в диапазоне не должно быть занятых ночей (день выезда может быть занят)
+      const blocked = days.some((d) => d.dataset.date >= start && d.dataset.date < date && d.dataset.state !== 'free');
+      if (blocked) { alert('В выбранном периоде есть занятые даты'); return; }
+      bookingForm.endDate.value = date;
+      paint(start, date);
+      start = null;
+      bookingForm.dispatchEvent(new Event('input'));
+      document.getElementById('book').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+}

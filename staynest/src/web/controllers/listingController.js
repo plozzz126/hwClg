@@ -32,12 +32,22 @@ function createListingController({ services, config }) {
 
     show(req, res) {
       const listing = listings.get(Number(req.params.id));
+      const canEdit = listings.canEdit(req.user, listing);
+      const { calendar } = services;
       res.render('listings/show', {
         title: listing.title,
         listing,
-        canEdit: listings.canEdit(req.user, listing),
+        canEdit,
         query: req.query,
         reviews: services.reviews.listingReviews(listing.id),
+        calendar: calendar.months(listing.id, req.query.month),
+        STATE_LABELS: calendar.STATE_LABELS,
+        manage: canEdit ? {
+          links: calendar.exportLinks(listing),
+          blocks: calendar.listManualBlocks(listing.id),
+          feeds: calendar.listFeeds(listing.id),
+          demoFeedUrl: config.demoExternalCalendar ? `${config.baseUrl}/demo/external.ics` : null,
+        } : null,
       });
     },
 
