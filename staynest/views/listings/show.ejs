@@ -1,0 +1,40 @@
+<%- include('../partials/head') %>
+<article class="listing">
+  <div class="gallery">
+    <% listing.photos.forEach((p, i) => { %>
+      <img src="/uploads/<%= p.file_name %>" alt="Фото <%= i + 1 %>" class="<%= i === 0 ? 'gallery__main' : '' %>">
+    <% }) %>
+  </div>
+
+  <div class="listing__layout">
+    <div class="listing__info">
+      <h1><%= listing.title %></h1>
+      <p class="muted"><%= listing.city %>, <%= listing.address %> · хозяин: <%= listing.host_name %></p>
+      <p class="price"><%= formatMoney(listing.price_per_night) %> <span class="muted">за ночь</span>
+        · до <%= listing.max_guests %> <%= plural(listing.max_guests, 'гостя', 'гостей', 'гостей') %>
+        <% if (listing.deposit_amount) { %>· залог <%= formatMoney(listing.deposit_amount) %><% } %></p>
+      <h2>Описание</h2>
+      <p class="pre"><%= listing.description %></p>
+      <% if (listing.house_rules) { %>
+        <h2>Правила дома</h2>
+        <p class="pre"><%= listing.house_rules %></p>
+      <% } %>
+      <h2>Чек-лист комнат</h2>
+      <p class="muted">При заселении и выезде гость фотографирует каждую комнату: <%= listing.rooms.map((r) => r.name).join(', ') %>.</p>
+
+      <% if (canEdit) { %>
+        <div class="actions">
+          <a class="btn btn--ghost" href="/listings/<%= listing.id %>/edit">Редактировать</a>
+          <form method="post" action="/listings/<%= listing.id %>/delete" class="inline" data-confirm="Удалить объявление?">
+            <button class="btn btn--danger">Удалить</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+
+    <aside class="listing__side">
+      <div class="panel muted">Бронирование появится в следующей версии.</div>
+    </aside>
+  </div>
+</article>
+<%- include('../partials/foot') %>
