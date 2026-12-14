@@ -91,6 +91,8 @@ test('спор: останавливает автовозврат, решает 
   steps.toCheckedOut();
 
   assert.throws(() => app.services.disputes.open(bookingId, guest, { reason: 'Хочу оспорить', claimAmount: 100 }), { status: 403 });
+  // в обход формы (например, через API) спор без причины и суммы не открыть
+  assert.throws(() => app.services.bookings.transition(bookingId, 'open_dispute', host), { status: 400 });
   assert.throws(() => app.services.disputes.open(bookingId, host, { reason: 'Разбита ваза в гостиной', claimAmount: 999999 }), /больше залога/);
   app.services.disputes.open(bookingId, host, { reason: 'Разбита ваза в гостиной', claimAmount: 2000 });
 
