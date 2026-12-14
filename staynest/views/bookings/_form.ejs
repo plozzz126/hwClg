@@ -1,0 +1,19 @@
+<div class="panel booking-box" id="book">
+  <div class="price"><b><%= formatMoney(listing.price_per_night) %></b> <span class="muted">/ ночь</span></div>
+  <% if (!currentUser) { %>
+    <p class="muted">Чтобы забронировать, <a href="/login?next=/listings/<%= listing.id %>">войдите</a> как гость.</p>
+  <% } else if (currentUser.role !== 'guest') { %>
+    <p class="muted">Бронировать могут только пользователи с ролью «гость».</p>
+  <% } else { %>
+    <form method="post" action="/listings/<%= listing.id %>/bookings" class="form" data-price="<%= listing.price_per_night %>" id="booking-form">
+      <div class="row row--2">
+        <label>Заезд<input type="date" name="startDate" value="<%= query.start || '' %>" required></label>
+        <label>Выезд<input type="date" name="endDate" value="<%= query.end || '' %>" required></label>
+      </div>
+      <label>Гостей<input type="number" name="guests" min="1" max="<%= listing.max_guests %>" value="<%= query.guests || 1 %>" required></label>
+      <div class="muted" data-total></div>
+      <button class="btn">Забронировать</button>
+      <p class="muted small">Даты удерживаются, пока хозяин не подтвердит бронь. Оплата и залог<% if (listing.deposit_amount) { %> (<%= formatMoney(listing.deposit_amount) %>)<% } %> хранятся у сервиса до выезда.</p>
+    </form>
+  <% } %>
+</div>

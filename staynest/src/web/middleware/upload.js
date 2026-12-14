@@ -20,13 +20,23 @@ function createUploader(config) {
     },
   });
 
+  const actUpload = multer({
+    storage,
+    limits: { fileSize: config.maxPhotoMb * 1024 * 1024, files: config.maxActPhotos },
+    fileFilter: (req, file, cb) => {
+      if (!/^room_\d+$/.test(file.fieldname)) return cb(badRequest('Неожиданное поле с файлом'));
+      if (ALLOWED[file.mimetype]) return cb(null, true);
+      cb(badRequest(`Файл «${file.originalname}»: разрешены только JPG, PNG и WEBP`));
+    },
+  });
+
   // Оборачиваем multer, чтобы его ошибки стали понятными AppError
   const wrap = (mw) => (req, res, next) => mw(req, res, (err) => {
     if (!err) return next();
     if (err instanceof multer.MulterError) {
       const messages = {
         LIMIT_FILE_SIZE: `Фото должно быть не больше ${config.maxPhotoMb} МБ`,
-        LIMIT_FILE_COUNT: `Не больше ${config.maxPhotosPerUpload} фото за раз`,
+        LIMIT_FILE_COUNT: 'Слишком много фото за один раз',
       };
       return next(badRequest(messages[err.code] || `Ошибка загрузки: ${err.message}`));
     }
@@ -35,7 +45,8 @@ function createUploader(config) {
 
   return {
     photos: (field) => wrap(upload.array(field, config.maxPhotosPerUpload)),
-    any: () => wrap(upload.any()),
+    // Фото акта: поля room_<id>, по несколько фото на комнату
+    actPhotos: () => wrap(actUpload.any()),
   };
 }
 

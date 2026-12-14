@@ -18,6 +18,8 @@
         <% if (currentUser.role === 'host') { %>
           <a href="/my/listings">Мои объявления</a>
         <% } %>
+        <% if (currentUser.role !== 'moderator') { %><a href="/my/bookings">Брони</a><% } %>
+        <% if (currentUser.role === 'moderator') { %><a href="/moderator/disputes">Споры</a><% } %>
         <span class="nav__user"><%= currentUser.name %> · <%= roleName(currentUser.role) %></span>
         <form method="post" action="/logout" class="inline"><button class="link-button">Выйти</button></form>
       <% } else { %>

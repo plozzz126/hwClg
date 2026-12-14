@@ -22,6 +22,14 @@
       <h2>Чек-лист комнат</h2>
       <p class="muted">При заселении и выезде гость фотографирует каждую комнату: <%= listing.rooms.map((r) => r.name).join(', ') %>.</p>
 
+      <h2>Отзывы гостей</h2>
+      <% if (reviews.length === 0) { %><p class="muted">Пока нет опубликованных отзывов.</p><% } %>
+      <% for (const r of reviews) { %>
+        <div class="review"><b><%= '★'.repeat(r.rating) %><span class="muted"><%= '★'.repeat(5 - r.rating) %></span></b>
+          <%= r.author_name %> · <span class="muted"><%= formatDateTime(r.published_at) %></span>
+          <p class="pre"><%= r.text %></p></div>
+      <% } %>
+
       <% if (canEdit) { %>
         <div class="actions">
           <a class="btn btn--ghost" href="/listings/<%= listing.id %>/edit">Редактировать</a>
@@ -33,7 +41,7 @@
     </div>
 
     <aside class="listing__side">
-      <div class="panel muted">Бронирование появится в следующей версии.</div>
+      <%- include('../bookings/_form') %>
     </aside>
   </div>
 </article>

@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<h1><%= currentUser.role === 'host' ? 'Брони моих квартир' : 'Мои брони' %></h1>
+<% if (items.length === 0) { %>
+  <p class="panel center muted">Броней пока нет. <% if (currentUser.role === 'guest') { %><a href="/">Найти квартиру</a><% } %></p>
+<% } %>
+<div class="list">
+  <% for (const b of items) { %>
+    <a class="list-item" href="/bookings/<%= b.id %>">
+      <div class="list-item__img" style="background-image:url('/uploads/<%= b.cover %>')"></div>
+      <div class="list-item__body">
+        <div><b>№<%= b.id %> · <%= b.listing_title %></b></div>
+        <div class="muted"><%= formatDate(b.start_date) %> — <%= formatDate(b.end_date) %> · <%= b.nights %> <%= plural(b.nights, 'ночь', 'ночи', 'ночей') %>
+          · <%= currentUser.role === 'host' ? `гость: ${b.guest_name}` : b.listing_city %></div>
+        <div><%- include('../partials/status', { status: b.status }) %> <span class="muted"><%= formatMoney(b.total_price) %></span></div>
+      </div>
+    </a>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>
