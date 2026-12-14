@@ -44,4 +44,6 @@ module.exports = Object.freeze({
   icsImportIntervalMinutes: num('ICS_IMPORT_INTERVAL_MINUTES', 15),
   icsFetchTimeoutMs: num('ICS_FETCH_TIMEOUT_MS', 10000),
   calendarMonths: num('CALENDAR_MONTHS', 2),
+  // демо-календарь «другой площадки» по адресу /demo/external.ics
+  demoExternalCalendar: process.env.DEMO_EXTERNAL_CALENDAR !== 'false',
 });
