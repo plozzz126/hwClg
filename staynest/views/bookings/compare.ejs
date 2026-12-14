@@ -5,8 +5,8 @@
 </div>
 <% if (rooms.length === 0) { %><p class="panel muted">Актов пока нет.</p><% } %>
 <% for (const r of rooms) { %>
-  <section class="panel">
-    <h2 class="mt0"><%= r.room %></h2>
+  <section class="panel <%= r.paired ? '' : 'panel--unpaired' %>">
+    <h2 class="mt0"><%= r.room %><% if (!r.paired) { %> <span class="badge badge--disputed">нет пары для сравнения</span><% } %></h2>
     <div class="compare">
       <% for (const [label, photos, act] of [['Было (заселение)', r.before, acts.checkin], ['Стало (выезд)', r.after, acts.checkout]]) { %>
         <div>
@@ -14,6 +14,7 @@
           <% if (photos.length === 0) { %><div class="compare__empty muted">Нет фото</div><% } %>
           <% for (const p of photos) { %>
             <a href="/uploads/<%= p.file_name %>" target="_blank"><img src="/uploads/<%= p.file_name %>" alt="<%= r.room %>"></a>
+            <div class="muted small">Снято (время сервера): <%= formatDateTime(p.taken_at) %></div>
           <% } %>
           <% if (photos[0] && photos[0].note) { %><p class="muted small">Заметка: <%= photos[0].note %></p><% } %>
         </div>

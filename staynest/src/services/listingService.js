@@ -3,6 +3,8 @@ const { validate } = require('../validation');
 const { ValidationError, badRequest, forbidden, notFound, conflict } = require('../errors');
 
 const MAX_ROOMS = 20;
+// Чек-лист комнат по умолчанию (из лабораторной Trust & Stay); хозяин может его изменить
+const DEFAULT_ROOM_CHECKLIST = Object.freeze(['Прихожая', 'Комната', 'Кухня', 'Санузел', 'Балкон']);
 
 const LISTING_SCHEMA = {
   title: { type: 'string', label: 'Заголовок', min: 5, max: 120 },
@@ -156,4 +158,4 @@ function createListingService({ db, listingRepo, fileStorage, config, availabili
   };
 }
 
-module.exports = { createListingService, parseRooms };
+module.exports = { createListingService, parseRooms, DEFAULT_ROOM_CHECKLIST };

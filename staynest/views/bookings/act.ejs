@@ -1,7 +1,7 @@
 <%- include('../partials/head') %>
 <section class="panel">
   <h1><%= meta.label %> · бронь №<%= booking.id %></h1>
-  <p class="muted">Сфотографируйте каждую комнату из чек-листа. Без фото всех комнат <%= type === 'checkin' ? 'заселиться' : 'выехать' %> нельзя.
+  <p class="muted">Сфотографируйте каждую комнату из чек-листа (всего не меньше <%= minPhotos %> фото). Время съёмки запишет сервер. Без фото всех комнат <%= type === 'checkin' ? 'заселиться' : 'выехать' %> нельзя.
     <% if (type === 'checkout') { %>Фото сравниваются с актом заселения — это защищает и гостя, и хозяина при споре о залоге.<% } %></p>
   <form method="post" enctype="multipart/form-data" action="/bookings/<%= booking.id %>/acts/<%= type %>" class="form">
     <% for (const room of rooms) { %>

@@ -59,6 +59,8 @@ npm test                      # 29 модульных тестов
 | `MAX_PHOTO_MB` | `5` | Максимальный размер одного фото |
 | `HOLD_MINUTES` | `30` | Сколько минут удерживаются даты, пока хозяин не подтвердил бронь |
 | `DEPOSIT_REFUND_HOURS` | `48` | Через сколько часов после выезда залог возвращается автоматически |
+| `DEPOSIT_REFUND_MINUTES` | — | То же в минутах, важнее часов (для демо: `1`) |
+| `MIN_ACT_PHOTOS` | `3` | Минимум фото в акте заселения или выезда |
 | `REVIEW_WINDOW_DAYS` | `14` | Сколько дней после выезда можно оставить отзыв |
 | `MAX_NIGHTS` | `60` | Максимальная длина брони |
 | `ICS_IMPORT_INTERVAL_MINUTES` | `15` | Период импорта внешних календарей |
@@ -75,8 +77,8 @@ npm test                      # 29 модульных тестов
    получает ошибку «Эти даты уже заняты…». Попытка забронировать фиолетовые даты даёт ошибку
    «занято на другой площадке».
 4. **Хозяин** `host@demo.ru` → «Брони» → «Подтвердить бронь» → статус `held` (оплата и залог удержаны).
-5. **Запрещённый переход:** гость вызывает API `POST /api/bookings/:id/transitions`
-   с `{"action":"check_in"}` и получает ошибку «Без акта заселения заселиться нельзя».
+5. **Запрещённый переход:** гость вызывает API `POST /api/bookings/:id/actions/checkin`
+   и получает ошибку 409 «Без акта заселения заселиться нельзя».
    Если гость вызовет `{"action":"confirm"}`, ответ будет 403 «может выполнить только: хозяин».
 6. Гость заполняет **акт заселения** (фото каждой комнаты) → `active`, затем **акт выезда** → `checked_out`.
 7. Страница **«Было / стало»**: фото по комнатам рядом.
@@ -94,8 +96,7 @@ npm test                      # 29 модульных тестов
 
 ```bash
 curl -c jar -d "email=guest@demo.ru&password=password123" http://localhost:3000/login
-curl -b jar -H "Content-Type: application/json" -d '{"action":"check_in"}' \
-     http://localhost:3000/api/bookings/3/transitions
+curl -b jar -X POST http://localhost:3000/api/bookings/3/actions/checkin
 # {"error":"Без акта заселения заселиться нельзя: ...","details":{"code":"REQUIREMENT_MISSING"}}
 ```
 
@@ -132,10 +133,10 @@ deploy/                systemd, nginx, инструкция по развёрт�
 **Машина состояний брони**
 
 ```
-pending ──confirm (хозяин)──▶ held ──check_in (гость + акт)──▶ active ──check_out (гость + акт)──▶ checked_out
+pending ──confirm (хозяин)──▶ held ──checkin (гость + акт)──▶ active ──checkout (гость + акт)──▶ checked_out
    │ └─expire (таймер)            │                                                                 │
    └──────cancel──────▶ cancelled ◀──cancel                     release_deposit (хозяин/таймер) ────┤──▶ completed
-                                                                open_dispute (хозяин) ──▶ disputed ─┘ resolve_dispute (модератор)
+                                                                open_dispute (хозяин) ──▶ disputed ─┘ resolve (модератор)
 ```
 
 Переходы описаны таблицей в `bookingStateMachine.js`: из каких статусов, в какой статус, какие
@@ -158,8 +159,9 @@ pending ──confirm (хозяин)──▶ held ──check_in (гость + 
   и функцией в `EFFECTS`, остальной код не меняется.
 - **D, инверсия зависимостей.** Сервисы получают зависимости параметрами (`db`, `clock`,
   `fetchFn`, `fileStorage`). Поэтому тесты подменяют время и сеть.
-- **Что можно улучшить.** `bookingController` обслуживает и HTML, и JSON API. Его можно разделить
-  на два контроллера.
+- **Что можно улучшить.** HTML-страницы и JSON API уже разделены (`bookingController` и
+  `apiController`), но оба вызывают одни и те же сервисы. Следующий шаг — вынести проверку
+  прав доступа к брони в отдельный middleware.
 
 ## API
 
@@ -198,7 +200,13 @@ pending ──confirm (хозяин)──▶ held ──check_in (гость + 
 | GET | `/moderator/disputes` | модератор | Открытые споры |
 | GET | `/api/bookings/:id` | участники | JSON: бронь, роль, доступные действия |
 | GET | `/api/bookings/:id/events` | участники | JSON: журнал событий |
-| POST | `/api/bookings/:id/transitions` | по машине состояний | JSON `{action, note?}` → новая бронь или ошибка 400/403/409 |
+| POST | `/api/bookings` | гость | JSON `{listingId, startDate, endDate, guests}` → 201 или 409 при пересечении дат |
+| POST | `/api/bookings/:id/actions/:action` | по машине состояний | Переход `confirm`, `cancel`, `checkin`, `checkout`, `release_deposit`; ошибка 403/409 с текстом |
+| POST | `/api/bookings/:id/inspections` | гость | Акт: multipart `type=checkin\|checkout`, `room_<id>`, `note_<id>` (минимум 3 фото) |
+| GET | `/api/bookings/:id/compare` | участники | Пары фото «заселение / выезд» по комнатам, `paired: false` у комнат без пары |
+| POST | `/api/bookings/:id/disputes` | хозяин | JSON `{reason, claimAmount, photoIds}` → `disputed` |
+| POST | `/api/disputes/:id/resolve` | модератор | JSON `{withheldAmount, resolution}` → `completed` |
+| POST | `/api/bookings/:id/reviews` | гость, хозяин | JSON `{rating, text}` → `{published}` |
 
 ### Календарь и синхронизация
 
@@ -219,7 +227,7 @@ pending ──confirm (хозяин)──▶ held ──check_in (гость + 
 | Задача | Период | Что делает |
 |---|---|---|
 | Снятие удержаний | `SCHEDULER_TICK_SECONDS` | `pending` с истёкшим `hold_expires_at` → `cancelled` (действует система) |
-| Автовозврат залога | `SCHEDULER_TICK_SECONDS` | `checked_out` после `DEPOSIT_REFUND_HOURS` без спора → `completed` |
+| Автовозврат залога | `SCHEDULER_TICK_SECONDS` | `checked_out` после порога без спора → `completed`; то же разово: `npm run release-deposits` |
 | Публикация отзывов | `SCHEDULER_TICK_SECONDS` | Отзывы, у которых истёк срок ожидания второй стороны |
 | Импорт календарей | `ICS_IMPORT_INTERVAL_MINUTES` | Скачивает все внешние `.ics` и заменяет импортированные даты |
 
@@ -242,7 +250,9 @@ pending ──confirm (хозяин)──▶ held ──check_in (гость + 
 
 ## Развёртывание
 
-Подробно в [deploy/DEPLOY.md](deploy/DEPLOY.md). Коротко: Node.js 22, `npm ci`, `.env`,
+Отчёт по лабораторной «Безопасная сделка» — в [LAB.md](LAB.md).
+
+Подробно о сервере — в [deploy/DEPLOY.md](deploy/DEPLOY.md). Коротко: Node.js 22, `npm ci`, `.env`,
 systemd-юнит `deploy/staynest.service` с `Restart=always` и `WantedBy=multi-user.target`
 (или pm2 по `ecosystem.config.js`), nginx как обратный прокси.
 
@@ -257,6 +267,7 @@ systemd-юнит `deploy/staynest.service` с `Restart=always` и `WantedBy=mult
 - [x] Визуальный календарь, защита от двойной брони, удержание дат, ручные блокировки
 - [x] Экспорт iCal с секретной ссылкой, импорт внешних `.ics` по расписанию
 - [x] Тесты, миграции, сид, systemd/pm2/nginx
+- [x] Доработки по лабораторной Trust & Stay: API по спецификации, `LAB.md`, ссылки спора на фото
 
 **Дальше**
 - [ ] Реальная оплата через платёжный шлюз с холдированием (сейчас удержание денег условное)
@@ -265,5 +276,6 @@ systemd-юнит `deploy/staynest.service` с `Restart=always` и `WantedBy=mult
 - [ ] Сжатие и превью фото (sharp), хранение в S3
 - [ ] Частичная отмена и политики отмены (гибкая / строгая)
 - [ ] Защита импорта календарей от запросов во внутреннюю сеть (SSRF)
-- [ ] Разделение HTML- и JSON-контроллеров, OpenAPI-описание
+- [ ] OpenAPI-описание
+- [ ] Политики отмены (гибкая / умеренная / строгая), PDF-договор, код от сейфа для ключей
 - [ ] PostgreSQL вместо SQLite при росте нагрузки
