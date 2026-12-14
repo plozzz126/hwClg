@@ -6,7 +6,7 @@ const { fileNames } = require('../middleware/upload');
 // Действия, которые выполняются обычной кнопкой (остальные — через свои формы)
 const BUTTON_ACTIONS = new Set(['confirm', 'cancel', 'release_deposit']);
 
-function createBookingController({ services }) {
+function createBookingController({ services, config }) {
   const { bookings, acts, disputes, reviews } = services;
   const id = (req) => Number(req.params.id);
 
@@ -52,7 +52,7 @@ function createBookingController({ services }) {
       const meta = acts.ACT_TYPES[req.params.type];
       if (!meta) throw badRequest('Неизвестный тип акта');
       const listing = services.listings.get(booking.listing_id);
-      res.render('bookings/act', { title: meta.label, booking, type: req.params.type, meta, rooms: listing.rooms });
+      res.render('bookings/act', { title: meta.label, booking, type: req.params.type, meta, rooms: listing.rooms, minPhotos: config.minActPhotos });
     },
 
     submitAct(req, res) {
@@ -95,23 +95,6 @@ function createBookingController({ services }) {
 
     disputesList(req, res) {
       res.render('moderator/disputes', { title: 'Открытые споры', items: disputes.listOpen() });
-    },
-
-    // ---- JSON API ----
-    apiShow(req, res) {
-      const { booking, role } = bookings.getForUser(id(req), req.user);
-      res.json({ booking, role, actions: availableActions(booking.status, role).map((a) => a.action) });
-    },
-
-    apiEvents(req, res) {
-      bookings.getForUser(id(req), req.user);
-      res.json({ events: bookings.timeline(id(req)) });
-    },
-
-    apiTransition(req, res) {
-      const action = String((req.body && req.body.action) || '');
-      const booking = bookings.transition(id(req), action, req.user, { note: String(req.body.note || '').slice(0, 500) });
-      res.json({ booking });
     },
   };
 }

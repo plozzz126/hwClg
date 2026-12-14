@@ -6,6 +6,7 @@ const { createAuthController } = require('./controllers/authController');
 const { createListingController } = require('./controllers/listingController');
 const { createBookingController } = require('./controllers/bookingController');
 const { createCalendarController } = require('./controllers/calendarController');
+const { createApiController } = require('./controllers/apiController');
 
 function createRouter(container, uploader) {
   const router = express.Router();
@@ -13,6 +14,7 @@ function createRouter(container, uploader) {
   const listings = createListingController(container);
   const bookings = createBookingController(container);
   const calendar = createCalendarController(container);
+  const api = createApiController(container);
   const host = requireRole('host');
 
   // Все :id в путях — положительные целые числа, иначе 404
@@ -65,9 +67,15 @@ function createRouter(container, uploader) {
 
   // JSON API
   router.get('/api/listings/:id/availability', calendar.apiAvailability);
-  router.get('/api/bookings/:id', requireAuth, bookings.apiShow);
-  router.get('/api/bookings/:id/events', requireAuth, bookings.apiEvents);
-  router.post('/api/bookings/:id/transitions', requireAuth, bookings.apiTransition);
+  router.post('/api/bookings', requireAuth, api.createBooking);
+  router.get('/api/bookings/:id', requireAuth, api.showBooking);
+  router.get('/api/bookings/:id/events', requireAuth, api.events);
+  router.post('/api/bookings/:id/actions/:action', requireAuth, api.action);
+  router.post('/api/bookings/:id/inspections', requireAuth, uploader.actPhotos(), api.createInspection);
+  router.get('/api/bookings/:id/compare', requireAuth, api.compare);
+  router.post('/api/bookings/:id/disputes', requireAuth, api.openDispute);
+  router.post('/api/disputes/:id/resolve', requireRole('moderator'), api.resolveDispute);
+  router.post('/api/bookings/:id/reviews', requireAuth, api.leaveReview);
 
   return router;
 }
