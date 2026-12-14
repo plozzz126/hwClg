@@ -39,9 +39,9 @@
               <% if (a.action === 'cancel') { %>data-confirm="Отменить бронь?"<% } %>>
               <button class="btn <%= a.action === 'cancel' ? 'btn--ghost' : '' %>"><%= a.label %></button>
             </form>
-          <% } else if (a.action === 'check_in') { %>
+          <% } else if (a.action === 'checkin') { %>
             <a class="btn" href="/bookings/<%= booking.id %>/acts/checkin">Заселиться: заполнить акт</a>
-          <% } else if (a.action === 'check_out') { %>
+          <% } else if (a.action === 'checkout') { %>
             <a class="btn" href="/bookings/<%= booking.id %>/acts/checkout">Выехать: заполнить акт</a>
           <% } %>
         <% } %>
@@ -54,6 +54,14 @@
             <label>Что случилось<textarea name="reason" rows="3" required minlength="10"></textarea></label>
             <label>Сумма претензии, ₽ (не больше <%= formatMoney(booking.deposit_amount) %>)
               <input type="number" name="claimAmount" min="1" max="<%= booking.deposit_amount %>" required></label>
+            <fieldset>
+              <legend>Фото из акта выезда, на которых видна проблема</legend>
+              <div class="thumbs">
+                <% for (const p of (acts.checkout ? acts.checkout.photos : [])) { %>
+                  <label class="thumb"><img src="/uploads/<%= p.file_name %>" alt=""><input type="checkbox" name="photoIds" value="<%= p.id %>"> <%= p.room_name %></label>
+                <% } %>
+              </div>
+            </fieldset>
             <button class="btn btn--warn">Открыть спор</button>
           </form>
         </details>
@@ -63,10 +71,15 @@
         <div class="sub">
           <h3>Спор по залогу <span class="muted">(<%= dispute.status === 'open' ? 'открыт' : 'решён' %>)</span></h3>
           <p><b>Претензия хозяина:</b> <%= formatMoney(dispute.claim_amount) %> — <%= dispute.reason %></p>
+          <div class="thumbs">
+            <% for (const p of dispute.photos) { %>
+              <a class="thumb" href="/uploads/<%= p.file_name %>" target="_blank"><img src="/uploads/<%= p.file_name %>" alt=""><%= p.room_name %></a>
+            <% } %>
+          </div>
           <% if (dispute.status === 'resolved') { %>
             <p><b>Решение модератора (<%= dispute.resolved_by_name %>):</b> хозяину <%= formatMoney(dispute.withheld_amount) %>. <%= dispute.resolution %></p>
           <% } %>
-          <% if (actions.some((a) => a.action === 'resolve_dispute')) { %>
+          <% if (actions.some((a) => a.action === 'resolve')) { %>
             <p><a href="/bookings/<%= booking.id %>/compare">Посмотреть фото «было / стало» →</a></p>
             <form method="post" action="/bookings/<%= booking.id %>/dispute/resolve" class="form">
               <label>Сумма из залога хозяину, ₽ (0 — всё вернуть гостю)

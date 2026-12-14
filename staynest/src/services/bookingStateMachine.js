@@ -2,9 +2,9 @@
 // Машина состояний брони. Чистый модуль без БД: таблица переходов + проверка.
 // Любая смена статуса в системе проходит через assertTransition().
 //
-//  pending ──confirm──▶ held ──check_in──▶ active ──check_out──▶ checked_out ──release_deposit──▶ completed
+//  pending ──confirm──▶ held ──checkin──▶ active ──checkout──▶ checked_out ──release_deposit──▶ completed
 //     │  └─expire (таймер)   │                                       │
-//     └──cancel──▶ cancelled ◀─cancel                                └─open_dispute──▶ disputed ──resolve_dispute──▶ completed
+//     └──cancel──▶ cancelled ◀─cancel                                └─open_dispute──▶ disputed ──resolve──▶ completed
 const { AppError } = require('../errors');
 
 const STATUS = Object.freeze({
@@ -35,11 +35,11 @@ const TRANSITIONS = Object.freeze({
   confirm: { from: ['pending'], to: 'held', roles: ['host'], label: 'Подтвердить бронь' },
   cancel: { from: ['pending', 'held'], to: 'cancelled', roles: ['guest', 'host', 'moderator'], label: 'Отменить бронь' },
   expire: { from: ['pending'], to: 'cancelled', roles: ['system'], label: 'Снять удержание по таймеру' },
-  check_in: { from: ['held'], to: 'active', roles: ['guest'], requires: 'checkinAct', label: 'Заселиться' },
-  check_out: { from: ['active'], to: 'checked_out', roles: ['guest'], requires: 'checkoutAct', label: 'Выехать' },
+  checkin: { from: ['held'], to: 'active', roles: ['guest'], requires: 'checkinAct', label: 'Заселиться' },
+  checkout: { from: ['active'], to: 'checked_out', roles: ['guest'], requires: 'checkoutAct', label: 'Выехать' },
   release_deposit: { from: ['checked_out'], to: 'completed', roles: ['host', 'system'], label: 'Вернуть залог' },
   open_dispute: { from: ['checked_out'], to: 'disputed', roles: ['host'], label: 'Открыть спор' },
-  resolve_dispute: { from: ['disputed'], to: 'completed', roles: ['moderator'], label: 'Решить спор' },
+  resolve: { from: ['disputed'], to: 'completed', roles: ['moderator'], label: 'Решить спор' },
 });
 
 const REQUIREMENT_MESSAGES = Object.freeze({
