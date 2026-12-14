@@ -38,7 +38,7 @@ function createContainer({ config, db, fileStorage, clock = systemClock, fetchFn
     db, listingRepo: repos.listings, fileStorage, config, availability: services.availability,
   });
   services.bookings = createBookingService({ db, repos, clock, config, availability: services.availability });
-  const shared = { db, repos, clock, bookingService: services.bookings };
+  const shared = { db, repos, clock, config, bookingService: services.bookings };
   services.acts = createActService({ ...shared, fileStorage });
   services.disputes = createDisputeService(shared);
   services.reviews = createReviewService(shared);

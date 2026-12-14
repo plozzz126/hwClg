@@ -5,8 +5,15 @@ function rooms(app, bookingId) {
   return app.repos.listings.listRooms(booking.listing_id);
 }
 
-function photosFor(app, bookingId, tag) {
-  return rooms(app, bookingId).map((r) => ({ roomId: r.id, fileName: `${tag}-${r.id}.jpg` }));
+/** По два фото на каждую комнату чек-листа. */
+function photosFor(app, bookingId, tag, perRoom = 2) {
+  return rooms(app, bookingId).flatMap((r) => Array.from({ length: perRoom },
+    (_, i) => ({ roomId: r.id, fileName: `${tag}-${r.id}-${i}.jpg` })));
+}
+
+/** id фото из акта выезда — для ссылки в споре. */
+function checkoutPhotoIds(app, bookingId) {
+  return app.services.acts.getActs(bookingId).checkout.photos.map((p) => p.id);
 }
 
 function createScenario(app, { start = '2026-03-10', end = '2026-03-13' } = {}) {
@@ -25,4 +32,4 @@ function createScenario(app, { start = '2026-03-10', end = '2026-03-13' } = {}) 
   return { host, guest, moderator, listingId, bookingId, steps };
 }
 
-module.exports = { createScenario, photosFor };
+module.exports = { createScenario, photosFor, checkoutPhotoIds };

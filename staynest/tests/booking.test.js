@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { setup } = require('./helpers');
-const { createScenario, photosFor } = require('./flow');
+const { createScenario, photosFor, checkoutPhotoIds } = require('./flow');
 
 test('бронь: пересекающиеся даты блокируются, соседние — разрешены', () => {
   const app = setup();
@@ -56,9 +56,10 @@ test('заселение: без полного фото-акта нельзя, 
   const { bookingId, guest, host, steps } = createScenario(app);
   steps.confirm();
 
-  assert.throws(() => app.services.bookings.transition(bookingId, 'check_in', guest), { code: 'REQUIREMENT_MISSING' });
-  const partial = photosFor(app, bookingId, 'in').slice(0, 1);
-  assert.throws(() => app.services.acts.submit(bookingId, guest, 'checkin', { photos: partial }), /нет фото комнат/);
+  assert.throws(() => app.services.bookings.transition(bookingId, 'checkin', guest), { code: 'REQUIREMENT_MISSING' });
+  const oneRoom = photosFor(app, bookingId, 'in', 3).slice(0, 3);
+  assert.throws(() => app.services.acts.submit(bookingId, guest, 'checkin', { photos: oneRoom }), /нет фото комнат/);
+  assert.throws(() => app.services.acts.submit(bookingId, guest, 'checkin', { photos: photosFor(app, bookingId, 'in', 1) }), /минимум 3 фото/);
   assert.throws(() => app.services.acts.submit(bookingId, host, 'checkin', { photos: photosFor(app, bookingId, 'in') }), { status: 403 });
   assert.equal(app.repos.acts.exists(bookingId, 'checkin'), false, 'неудачная попытка не оставила акт');
 
@@ -68,7 +69,10 @@ test('заселение: без полного фото-акта нельзя, 
   assert.deepEqual(statuses, ['held', 'active', 'checked_out']);
 
   const { rooms } = app.services.acts.comparison(bookingId);
-  assert.deepEqual(rooms.map((r) => [r.room, r.before.length, r.after.length]), [['Кухня', 1, 1], ['Спальня', 1, 1]]);
+  assert.deepEqual(rooms.map((r) => [r.room, r.before.length, r.after.length, r.paired]),
+    [['Кухня', 2, 2, true], ['Спальня', 2, 2, true]]);
+  // время съёмки — серверное (управляемые часы теста), а не из браузера
+  assert.equal(rooms[0].before[0].taken_at, app.services.acts.getActs(bookingId).checkin.created_at);
 });
 
 test('залог: автоматический возврат по таймеру', () => {
@@ -94,13 +98,18 @@ test('спор: останавливает автовозврат, решает 
   // в обход формы (например, через API) спор без причины и суммы не открыть
   assert.throws(() => app.services.bookings.transition(bookingId, 'open_dispute', host), { status: 400 });
   assert.throws(() => app.services.disputes.open(bookingId, host, { reason: 'Разбита ваза в гостиной', claimAmount: 999999 }), /больше залога/);
-  app.services.disputes.open(bookingId, host, { reason: 'Разбита ваза в гостиной', claimAmount: 2000 });
+  assert.throws(() => app.services.disputes.open(bookingId, host, { reason: 'Разбита ваза в гостиной', claimAmount: 2000 }), /Отметьте хотя бы одно фото/);
+  const checkinPhotoId = app.services.acts.getActs(bookingId).checkin.photos[0].id;
+  assert.throws(() => app.services.disputes.open(bookingId, host, { reason: 'Разбита ваза в гостиной', claimAmount: 2000, photoIds: [checkinPhotoId] }), /акта выезда/);
+  app.services.disputes.open(bookingId, host, { reason: 'Разбита ваза в гостиной', claimAmount: 2000, photoIds: checkoutPhotoIds(app, bookingId).slice(0, 2) });
+  assert.equal(app.services.disputes.findByBooking(bookingId).photos.length, 2);
 
   app.clock.advanceHours(100);
   assert.equal(app.services.bookings.autoReleaseDeposits(), 0, 'в споре автовозврата нет');
   assert.throws(() => app.services.disputes.resolve(bookingId, host, { withheldAmount: 2000, resolution: 'Сам себе решил' }), { status: 403 });
 
-  app.services.disputes.resolve(bookingId, moderator, { withheldAmount: 1500, resolution: 'Ущерб подтверждён частично по фото' });
+  const disputeId = app.services.disputes.findByBooking(bookingId).id;
+  app.services.disputes.resolveById(disputeId, moderator, { withheldAmount: 1500, resolution: 'Ущерб подтверждён частично по фото' });
   const booking = app.repos.bookings.findById(bookingId);
   assert.equal(booking.status, 'completed');
   assert.equal(booking.deposit_status, 'partially_withheld');

@@ -2,9 +2,12 @@
 
 function createDisputeRepository(db) {
   return {
-    create({ bookingId, openedBy, reason, claimAmount, createdAt }) {
-      db.prepare(`INSERT INTO disputes (booking_id, opened_by, reason, claim_amount, created_at)
-        VALUES (?, ?, ?, ?, ?)`).run(bookingId, openedBy, reason, claimAmount, createdAt);
+    create({ bookingId, openedBy, reason, claimAmount, photoIds = [], createdAt }) {
+      db.prepare(`INSERT INTO disputes (booking_id, opened_by, reason, claim_amount, photo_ids, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)`).run(bookingId, openedBy, reason, claimAmount, JSON.stringify(photoIds), createdAt);
+    },
+    findById(id) {
+      return db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) || null;
     },
     findByBooking(bookingId) {
       return db.prepare(`SELECT d.*, u.name AS opened_by_name, m.name AS resolved_by_name FROM disputes d

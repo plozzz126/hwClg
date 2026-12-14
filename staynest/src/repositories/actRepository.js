@@ -6,9 +6,14 @@ function createActRepository(db) {
       return Number(db.prepare(`INSERT INTO booking_acts (booking_id, type, author_id, comment, created_at)
         VALUES (?, ?, ?, ?, ?)`).run(bookingId, type, authorId, comment, createdAt).lastInsertRowid);
     },
-    addPhoto({ actId, roomName, fileName, note }) {
-      db.prepare('INSERT INTO act_photos (act_id, room_name, file_name, note) VALUES (?, ?, ?, ?)')
-        .run(actId, roomName, fileName, note);
+    addPhoto({ actId, roomName, fileName, note, takenAt }) {
+      db.prepare('INSERT INTO act_photos (act_id, room_name, file_name, note, taken_at) VALUES (?, ?, ?, ?, ?)')
+        .run(actId, roomName, fileName, note, takenAt);
+    },
+    findPhotosByIds(bookingId, type, ids) {
+      if (ids.length === 0) return [];
+      return db.prepare(`SELECT p.* FROM act_photos p JOIN booking_acts a ON a.id = p.act_id
+        WHERE a.booking_id = ? AND a.type = ? AND p.id IN (${ids.map(() => '?').join(', ')})`).all(bookingId, type, ...ids);
     },
     exists(bookingId, type) {
       return Boolean(db.prepare('SELECT 1 FROM booking_acts WHERE booking_id = ? AND type = ?').get(bookingId, type));
