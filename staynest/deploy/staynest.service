@@ -1,0 +1,25 @@
+# systemd-сервис: /etc/systemd/system/staynest.service
+# sudo systemctl daemon-reload && sudo systemctl enable --now staynest
+[Unit]
+Description=StayNest — аренда квартир
+After=network.target
+
+[Service]
+Type=simple
+User=staynest
+Group=staynest
+WorkingDirectory=/opt/staynest
+Environment=NODE_ENV=production
+# Остальные переменные читаются из /opt/staynest/.env
+ExecStart=/usr/bin/node src/server.js
+# Перезапуск после падения
+Restart=always
+RestartSec=3
+# Небольшая защита: сервис не может писать никуда, кроме своих данных
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/opt/staynest/data /opt/staynest/uploads
+
+[Install]
+# Автозапуск после перезагрузки сервера
+WantedBy=multi-user.target
