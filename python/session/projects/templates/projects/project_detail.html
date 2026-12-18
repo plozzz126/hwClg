@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load project_extras %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{% url 'project_list' %}">← Все проекты</a></nav>
+
+<div class="card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h1 class="h3 mb-1">{{ project.title }}</h1>
+            <div class="text-muted small">
+                Владелец: {{ project.owner|person }} ·
+                создан {{ project.created_at|date:"d.m.Y" }} ·
+                {% if project.deadline %}дедлайн {{ project.deadline|date:"d.m.Y" }}{% else %}без дедлайна{% endif %}
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'task_create' project.pk %}" class="btn btn-primary">+ Задача</a>
+            {% if is_owner %}
+                <a href="{% url 'project_update' project.pk %}" class="btn btn-outline-secondary">Изменить</a>
+                <a href="{% url 'project_delete' project.pk %}" class="btn btn-outline-danger">Удалить</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if project.description %}<p class="mt-3 mb-0">{{ project.description|linebreaksbr }}</p>{% endif %}
+
+    <div class="mt-3">
+        <div class="d-flex justify-content-between small mb-1"><span>Прогресс</span><span>{{ done }} из {{ total }} · {{ progress }}%</span></div>
+        <div class="progress"><div class="progress-bar bg-success" style="width: {{ progress }}%"></div></div>
+    </div>
+    <div class="mt-3 small">
+        <strong>Команда:</strong>
+        {% for member in team %}<span class="badge text-bg-light border me-1">{{ member|person }}</span>{% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white"><strong>Задачи проекта</strong></div>
+    <div class="table-responsive">
+        <table class="table table-tf table-hover mb-0">
+            <thead><tr><th>Задача</th><th>Исполнитель</th><th>Приоритет</th><th>Оценка</th><th>Дедлайн</th><th>Статус</th></tr></thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr>
+                    <td><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></td>
+                    <td>{{ task.assignee|person }}</td>
+                    <td class="prio-{{ task.priority }}">{{ task.get_priority_display }}</td>
+                    <td>{{ task.estimate_hours }} ч</td>
+                    <td class="{% if task.is_overdue %}overdue{% endif %}">{{ task.deadline|date:"d.m.Y"|default:"—" }}</td>
+                    <td>{% include 'projects/_status.html' %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="empty-state">В проекте пока нет задач.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

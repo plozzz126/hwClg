@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Изменить проект{% else %}Новый проект{% endif %}{% endblock %}
+{% block content %}
+<div class="card form-card mx-auto p-4">
+    <h1 class="h4 mb-3">{% if object %}Изменить проект «{{ object.title }}»{% else %}Новый проект{% endif %}</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include '_form_fields.html' %}
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary">Сохранить</button>
+            <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'project_list' %}{% endif %}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

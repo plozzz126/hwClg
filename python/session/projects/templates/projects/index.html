@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-4">
+    <h1 class="display-6 fw-bold">Менеджер проектов TaskFlow</h1>
+    <p class="lead mb-4">Создавайте проекты, собирайте команду, распределяйте задачи и следите,
+        как работа движется от «Новой» до «Готово».</p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'project_create' %}" class="btn btn-light btn-lg me-2">+ Новый проект</a>
+        <a href="{% url 'profile' %}" class="btn btn-outline-light btn-lg">Личный кабинет</a>
+    {% else %}
+        <a href="{% url 'signup' %}" class="btn btn-light btn-lg me-2">Зарегистрироваться</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">Войти</a>
+    {% endif %}
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card stat-card p-3"><div class="stat-value">{{ projects_total }}</div><div class="stat-label">проектов в системе</div></div></div>
+    <div class="col-md-4"><div class="card stat-card p-3"><div class="stat-value">{{ tasks_total }}</div><div class="stat-label">задач создано</div></div></div>
+    <div class="col-md-4"><div class="card stat-card p-3"><div class="stat-value">{{ tasks_done }}</div><div class="stat-label">задач выполнено</div></div></div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Мои ближайшие задачи</strong>
+        <a href="{% url 'task_list' %}?mine=1" class="small">все мои задачи →</a>
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for task in my_tasks %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span><a href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+                    <small class="text-muted">· {{ task.project }}</small></span>
+                <span>
+                    {% if task.deadline %}<small class="me-2 {% if task.is_overdue %}overdue{% else %}text-muted{% endif %}">до {{ task.deadline|date:"d.m.Y" }}</small>{% endif %}
+                    {% include 'projects/_status.html' %}
+                </span>
+            </li>
+        {% empty %}
+            <li class="list-group-item empty-state">Открытых задач нет — можно отдохнуть 🙂</li>
+        {% endfor %}
+    </ul>
+</div>
+{% else %}
+<div class="row g-3">
+    <div class="col-md-4"><div class="card p-3 h-100"><h5>1. Проект</h5><p class="text-muted mb-0">Создайте проект и добавьте в него участников.</p></div></div>
+    <div class="col-md-4"><div class="card p-3 h-100"><h5>2. Задачи</h5><p class="text-muted mb-0">Разбейте работу на задачи, назначьте исполнителей, приоритет и дедлайн.</p></div></div>
+    <div class="col-md-4"><div class="card p-3 h-100"><h5>3. Контроль</h5><p class="text-muted mb-0">Исполнители меняют статусы, а вы видите прогресс и статистику.</p></div></div>
+</div>
+{% endif %}
+{% endblock %}

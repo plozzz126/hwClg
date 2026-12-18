@@ -1,0 +1,12 @@
+{# Общий вывод полей формы: подпись, поле, подсказка и ошибки #}
+{% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for field in form %}
+    <div class="mb-3">
+        {% if field.label %}<label class="form-label fw-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>{% endif %}
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+        {{ field.errors }}
+    </div>
+{% endfor %}

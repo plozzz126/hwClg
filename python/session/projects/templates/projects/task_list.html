@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load project_extras %}
+{% block title %}Задачи{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Задачи</h1>
+
+{# Все параметры — в одной GET-форме, поэтому поиск, фильтры и сортировка работают вместе #}
+<form method="get" class="card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-lg-2"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Поиск по тексту"></div>
+        <div class="col-lg-2 col-md-4">
+            <select name="status" class="form-select">
+                <option value="">Любой статус</option>
+                {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-3 col-md-4">
+            <select name="priority" class="form-select">
+                <option value="">Любой приоритет</option>
+                {% for value, label in priorities %}<option value="{{ value }}" {% if priority == value|stringformat:"d" %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4">
+            <select name="project" class="form-select">
+                <option value="">Все проекты</option>
+                {% for p in projects %}<option value="{{ p.pk }}" {% if project_id == p.pk|stringformat:"d" %}selected{% endif %}>{{ p.title }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-6">
+            <select name="sort" class="form-select">
+                <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+                <option value="deadline" {% if sort == 'deadline' %}selected{% endif %}>Дедлайн ↑</option>
+                <option value="-deadline" {% if sort == '-deadline' %}selected{% endif %}>Дедлайн ↓</option>
+                <option value="priority" {% if sort == 'priority' %}selected{% endif %}>Сначала важные</option>
+                <option value="title" {% if sort == 'title' %}selected{% endif %}>По названию</option>
+            </select>
+        </div>
+        <div class="col-lg-1 col-md-6 d-flex gap-2">
+            <button class="btn btn-primary flex-fill">OK</button>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="mine" value="1" id="mine" {% if mine %}checked{% endif %}>
+            <label class="form-check-label" for="mine">Только назначенные мне</label>
+        </div>
+        <a href="{% url 'task_list' %}" class="small">Сбросить фильтры</a>
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-header bg-white small text-muted">Найдено задач: {{ tasks|length }}</div>
+    <div class="table-responsive">
+        <table class="table table-tf table-hover mb-0">
+            <thead><tr><th>Задача</th><th>Проект</th><th>Исполнитель</th><th>Приоритет</th><th>Дедлайн</th><th>Статус</th></tr></thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr>
+                    <td><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></td>
+                    <td><a href="{{ task.project.get_absolute_url }}" class="text-muted">{{ task.project }}</a></td>
+                    <td>{{ task.assignee|person }}</td>
+                    <td class="prio-{{ task.priority }}">{{ task.get_priority_display }}</td>
+                    <td class="{% if task.is_overdue %}overdue{% endif %}">{{ task.deadline|date:"d.m.Y"|default:"—" }}</td>
+                    <td>{% include 'projects/_status.html' %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="empty-state">Ничего не найдено. Попробуйте изменить запрос или сбросить фильтры.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

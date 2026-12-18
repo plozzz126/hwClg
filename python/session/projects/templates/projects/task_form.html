@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{% if task %}Изменить задачу{% else %}Новая задача{% endif %}{% endblock %}
+{% block content %}
+<div class="card form-card mx-auto p-4">
+    <div class="small text-muted mb-1">Проект: {{ project.title }}{% if project.deadline %} · дедлайн проекта {{ project.deadline|date:"d.m.Y" }}{% endif %}</div>
+    <h1 class="h4 mb-3">{% if task %}Изменить задачу{% else %}Новая задача{% endif %}</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include '_form_fields.html' %}
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary">Сохранить</button>
+            <a href="{% if task %}{{ task.get_absolute_url }}{% else %}{{ project.get_absolute_url }}{% endif %}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

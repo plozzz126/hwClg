@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="card form-card mx-auto p-4" style="max-width: 440px">
+    <h2 class="h4 mb-3">Вход</h2>
+    {% if form.errors %}
+        <div class="alert alert-danger">Неверное имя пользователя или пароль.</div>
+    {% endif %}
+    {% if next and not user.is_authenticated %}
+        <div class="alert alert-info">Чтобы открыть эту страницу, войдите в аккаунт.</div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label" for="id_username">Имя пользователя</label>
+            <input class="form-control" type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" required autofocus>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="id_password">Пароль</label>
+            <input class="form-control" type="password" name="password" id="id_password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary w-100">Войти</button>
+    </form>
+    <p class="text-center mt-3 mb-0 small">Нет аккаунта? <a href="{% url 'signup' %}">Зарегистрироваться</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% load static project_extras %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}TaskFlow{% endblock %} · TaskFlow</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% with url=request.resolver_match.url_name %}
+<nav class="navbar navbar-expand-lg navbar-dark navbar-tf mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'index' %}">▦ TaskFlow</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            {% if user.is_authenticated %}
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link {% if url == 'project_list' %}active{% endif %}" href="{% url 'project_list' %}">Проекты</a></li>
+                <li class="nav-item"><a class="nav-link {% if url == 'task_list' %}active{% endif %}" href="{% url 'task_list' %}">Задачи</a></li>
+                <li class="nav-item"><a class="nav-link {% if url == 'stats' %}active{% endif %}" href="{% url 'stats' %}">Статистика</a></li>
+                {% if user.is_staff %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Админка</a></li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item"><a class="nav-link {% if url == 'profile' %}active{% endif %}" href="{% url 'profile' %}">👤 {{ user|person }}</a></li>
+                <li class="nav-item">
+                    {# В Django 5+ выход только через POST #}
+                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-light ms-lg-2">Выйти</button>
+                    </form>
+                </li>
+            </ul>
+            {% else %}
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link {% if url == 'login' %}active{% endif %}" href="{% url 'login' %}">Войти</a></li>
+                <li class="nav-item"><a class="nav-link {% if url == 'signup' %}active{% endif %}" href="{% url 'signup' %}">Регистрация</a></li>
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+{% endwith %}
+
+<main class="container">
+    {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="container text-center py-4 mt-4">
+    TaskFlow — менеджер проектов · экзаменационный проект по Django
+</footer>
+
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

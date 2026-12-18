@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load project_extras %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ task.project.get_absolute_url }}">← {{ task.project }}</a></nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <h1 class="h3 mb-0">{{ task.title }}</h1>
+                <div class="d-flex gap-2">
+                    {% if can_edit %}<a href="{% url 'task_update' task.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>{% endif %}
+                    {% if can_delete %}<a href="{% url 'task_delete' task.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>{% endif %}
+                </div>
+            </div>
+            <div class="mt-2">{% include 'projects/_status.html' %}
+                {% if task.is_overdue %}<span class="badge text-bg-danger ms-1">просрочена</span>{% endif %}</div>
+            <div class="mt-3">{{ task.description|linebreaksbr|default:"<span class='text-muted'>Описание не заполнено.</span>" }}</div>
+        </div>
+
+        <div class="card p-4">
+            <h2 class="h5 mb-3">Комментарии ({{ comments|length }})</h2>
+            {% for comment in comments %}
+                <div class="comment mb-3">
+                    <div class="small text-muted">{{ comment.author|person }} · {{ comment.created_at|date:"d.m.Y H:i" }}</div>
+                    <div>{{ comment.text|linebreaksbr }}</div>
+                </div>
+            {% empty %}
+                <p class="text-muted">Комментариев пока нет.</p>
+            {% endfor %}
+            <form method="post" action="{% url 'comment_add' task.pk %}" class="mt-2">
+                {% csrf_token %}
+                {{ comment_form.text }}
+                <button class="btn btn-primary btn-sm mt-2">Отправить</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4 mb-4">
+            <dl class="mb-0">
+                <dt>Проект</dt><dd><a href="{{ task.project.get_absolute_url }}">{{ task.project }}</a></dd>
+                <dt>Исполнитель</dt><dd>{{ task.assignee|person:"не назначен" }}</dd>
+                <dt>Автор</dt><dd>{{ task.author|person }}</dd>
+                <dt>Приоритет</dt><dd class="prio-{{ task.priority }}">{{ task.get_priority_display }}</dd>
+                <dt>Оценка</dt><dd>{{ task.estimate_hours }} ч</dd>
+                <dt>Дедлайн</dt><dd class="{% if task.is_overdue %}overdue{% endif %}">{{ task.deadline|date:"d.m.Y"|default:"—" }}</dd>
+                <dt>Создана / изменена</dt><dd class="small">{{ task.created_at|date:"d.m.Y H:i" }} / {{ task.updated_at|date:"d.m.Y H:i" }}</dd>
+            </dl>
+        </div>
+
+        {% if can_change_status %}
+        <div class="card p-4">
+            <h2 class="h6">Сменить статус</h2>
+            <form method="post" action="{% url 'task_change_status' task.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                {{ status_form.status }}
+                <button class="btn btn-primary">OK</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

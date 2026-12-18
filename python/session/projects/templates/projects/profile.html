@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load project_extras %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4 mb-4">
+            <h2 class="h5 mb-3">Мои данные</h2>
+            <dl class="row mb-0">
+                <dt class="col-5">Логин</dt><dd class="col-7">{{ user.username }}</dd>
+                <dt class="col-5">Имя</dt><dd class="col-7">{{ user.get_full_name|default:"—" }}</dd>
+                <dt class="col-5">Email</dt><dd class="col-7">{{ user.email|default:"—" }}</dd>
+                <dt class="col-5">С нами с</dt><dd class="col-7">{{ user.date_joined|date:"d.m.Y" }}</dd>
+                <dt class="col-5">Создал задач</dt><dd class="col-7">{{ created_count }}</dd>
+            </dl>
+        </div>
+        <div class="card p-4">
+            <h2 class="h5 mb-3">Мои задачи по статусам</h2>
+            {% for label, n in status_counts %}
+                <div class="d-flex justify-content-between border-bottom py-1"><span>{{ label }}</span><strong>{{ n }}</strong></div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Мне назначено (не выполнено)</strong>
+                <a href="{% url 'task_list' %}?mine=1" class="small">все →</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for task in active_tasks %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><a href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+                            <small class="text-muted">· {{ task.project }}</small></span>
+                        <span>
+                            {% if task.deadline %}<small class="me-2 {% if task.is_overdue %}overdue{% else %}text-muted{% endif %}">до {{ task.deadline|date:"d.m.Y" }}</small>{% endif %}
+                            {% include 'projects/_status.html' %}
+                        </span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item empty-state">Активных задач нет.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Мои проекты (я владелец)</strong>
+                <a href="{% url 'project_create' %}" class="btn btn-sm btn-primary">+ Новый проект</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for project in owned_projects %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <a href="{{ project.get_absolute_url }}">{{ project.title }}</a>
+                        <small class="text-muted">задач: {{ project.task_count }}</small>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item empty-state">Вы пока не создали ни одного проекта.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white"><strong>Я участник</strong></div>
+            <ul class="list-group list-group-flush">
+                {% for project in member_projects %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <a href="{{ project.get_absolute_url }}">{{ project.title }}</a>
+                        <small class="text-muted">владелец: {{ project.owner|person }}</small>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item empty-state">Вас пока не добавили в чужие проекты.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
