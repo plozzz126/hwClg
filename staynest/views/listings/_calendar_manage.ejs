@@ -1,0 +1,54 @@
+<section class="panel" id="calendar-manage">
+  <h2 class="mt0">Управление календарём</h2>
+
+  <h3>Закрыть даты вручную</h3>
+  <form method="post" action="/listings/<%= listing.id %>/calendar/blocks" class="form">
+    <div class="row">
+      <label>С<input type="date" name="startDate" required></label>
+      <label>По (не включительно)<input type="date" name="endDate" required></label>
+      <label>Причина<input name="note" maxlength="200" placeholder="Ремонт, живу сам…"></label>
+    </div>
+    <button class="btn btn--ghost">Закрыть даты</button>
+  </form>
+  <% if (manage.blocks.length) { %>
+    <ul class="plain">
+      <% for (const b of manage.blocks) { %>
+        <li><%= formatDate(b.start_date) %> — <%= formatDate(b.end_date) %><% if (b.note) { %> · <%= b.note %><% } %>
+          <form method="post" action="/calendar/blocks/<%= b.id %>/delete" class="inline"><button class="link-button">открыть</button></form></li>
+      <% } %>
+    </ul>
+  <% } %>
+
+  <h3>Экспорт в iCal</h3>
+  <p class="muted small">Добавьте эту ссылку в Google Calendar или в календарь другой площадки — там будут видны занятые даты (без данных гостей).</p>
+  <input readonly value="<%= manage.links.url %>" onclick="this.select()">
+  <div class="actions">
+    <a class="btn btn--ghost btn--small-ghost" href="<%= manage.links.url %>">Скачать .ics</a>
+    <a class="btn btn--ghost btn--small-ghost" href="<%= manage.links.google %>" target="_blank" rel="noopener">Открыть в Google Calendar</a>
+    <form method="post" action="/listings/<%= listing.id %>/calendar/token" class="inline" data-confirm="Старая ссылка перестанет работать. Продолжить?">
+      <button class="link-button">Сменить ссылку</button></form>
+  </div>
+
+  <h3>Импорт внешних календарей</h3>
+  <p class="muted small">Ссылка на .ics с другой площадки. Синхронизация идёт автоматически по расписанию, а также по кнопке.</p>
+  <% for (const f of manage.feeds) { %>
+    <div class="feed">
+      <div><b><%= f.name %></b> <span class="muted small"><%= f.url %></span></div>
+      <div class="small">
+        <% if (f.last_status === 'ok') { %><span class="ok">✓ синхронизировано <%= formatDateTime(f.last_synced_at) %>, периодов: <%= f.events_count %></span>
+        <% } else if (f.last_status === 'error') { %><span class="err">✕ ошибка <%= formatDateTime(f.last_synced_at) %>: <%= f.last_error %></span>
+        <% } else { %><span class="muted">ещё не синхронизировано</span><% } %>
+      </div>
+      <form method="post" action="/calendar/feeds/<%= f.id %>/sync" class="inline"><button class="link-button">Синхронизировать сейчас</button></form>
+      · <form method="post" action="/calendar/feeds/<%= f.id %>/delete" class="inline" data-confirm="Отключить календарь?"><button class="link-button">отключить</button></form>
+    </div>
+  <% } %>
+  <form method="post" action="/listings/<%= listing.id %>/calendar/feeds" class="form">
+    <div class="row">
+      <label>Площадка<input name="name" required maxlength="60" placeholder="Другая площадка"></label>
+      <label>Ссылка на .ics<input type="url" name="url" required placeholder="https://…/calendar.ics" value=""></label>
+    </div>
+    <button class="btn btn--ghost">Подключить</button>
+    <% if (manage.demoFeedUrl) { %><p class="muted small">Для демонстрации: <code><%= manage.demoFeedUrl %></code></p><% } %>
+  </form>
+</section>

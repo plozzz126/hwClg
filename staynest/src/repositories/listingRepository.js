@@ -1,4 +1,5 @@
 'use strict';
+const crypto = require('node:crypto');
 
 const LISTING_FIELDS = [
   'title', 'description', 'city', 'address', 'price_per_night',
@@ -11,9 +12,9 @@ function createListingRepository(db) {
   return {
     create(hostId, data) {
       const info = db.prepare(`
-        INSERT INTO listings (host_id, ${LISTING_FIELDS.join(', ')})
-        VALUES (?, ${LISTING_FIELDS.map(() => '?').join(', ')})
-      `).run(hostId, ...LISTING_FIELDS.map((f) => data[f]));
+        INSERT INTO listings (host_id, ics_token, ${LISTING_FIELDS.join(', ')})
+        VALUES (?, ?, ${LISTING_FIELDS.map(() => '?').join(', ')})
+      `).run(hostId, crypto.randomBytes(16).toString('hex'), ...LISTING_FIELDS.map((f) => data[f]));
       return Number(info.lastInsertRowid);
     },
 
@@ -23,6 +24,10 @@ function createListingRepository(db) {
           updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
         WHERE id = ?
       `).run(...LISTING_FIELDS.map((f) => data[f]), id);
+    },
+
+    setIcsToken(id, token) {
+      db.prepare('UPDATE listings SET ics_token = ? WHERE id = ?').run(token, id);
     },
 
     delete(id) {

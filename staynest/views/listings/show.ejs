@@ -22,6 +22,9 @@
       <h2>Чек-лист комнат</h2>
       <p class="muted">При заселении и выезде гость фотографирует каждую комнату: <%= listing.rooms.map((r) => r.name).join(', ') %>.</p>
 
+      <%- include('_calendar') %>
+      <% if (manage) { %><%- include('_calendar_manage') %><% } %>
+
       <h2>Отзывы гостей</h2>
       <% if (reviews.length === 0) { %><p class="muted">Пока нет опубликованных отзывов.</p><% } %>
       <% for (const r of reviews) { %>
