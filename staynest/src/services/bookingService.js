@@ -65,6 +65,12 @@ function createBookingService({ db, repos, clock, config, availability }) {
     },
   };
 
+  // Эти переходы несут данные (причина, суммы) и выполняются только через свой сервис
+  const PAYLOAD_REQUIRED = {
+    open_dispute: ['reason', 'claimAmount'],
+    resolve_dispute: ['withheldAmount', 'resolution'],
+  };
+
   function getOrFail(id) {
     const booking = bookingRepo.findById(id);
     if (!booking) throw notFound('Бронь не найдена');
@@ -94,6 +100,8 @@ function createBookingService({ db, repos, clock, config, availability }) {
         checkoutAct: actRepo.exists(bookingId, 'checkout'),
       };
       const to = stateMachine.assertTransition(booking.status, action, role, facts);
+      const missing = (PAYLOAD_REQUIRED[action] || []).filter((key) => payload[key] === undefined);
+      if (missing.length) throw badRequest('Для этого действия заполните форму спора на странице брони');
       const now = clock.now();
       const effect = EFFECTS[action](booking, now, payload, actor);
       bookingRepo.update(bookingId, { ...effect.fields, status: to, updated_at: now.toISOString() });

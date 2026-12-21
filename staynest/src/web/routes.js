@@ -21,6 +21,8 @@ function createRouter(container, uploader) {
     next();
   });
 
+  router.get('/health', (req, res) => res.json({ status: 'ok' }));
+
   // Аутентификация
   router.get('/login', auth.showLogin);
   router.post('/login', auth.login);
