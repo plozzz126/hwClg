@@ -37,6 +37,7 @@ function createListingController({ services, config }) {
         listing,
         canEdit: listings.canEdit(req.user, listing),
         query: req.query,
+        reviews: services.reviews.listingReviews(listing.id),
       });
     },
 

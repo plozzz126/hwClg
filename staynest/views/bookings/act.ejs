@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<section class="panel">
+  <h1><%= meta.label %> · бронь №<%= booking.id %></h1>
+  <p class="muted">Сфотографируйте каждую комнату из чек-листа. Без фото всех комнат <%= type === 'checkin' ? 'заселиться' : 'выехать' %> нельзя.
+    <% if (type === 'checkout') { %>Фото сравниваются с актом заселения — это защищает и гостя, и хозяина при споре о залоге.<% } %></p>
+  <form method="post" enctype="multipart/form-data" action="/bookings/<%= booking.id %>/acts/<%= type %>" class="form">
+    <% for (const room of rooms) { %>
+      <fieldset class="room">
+        <legend><%= room.name %></legend>
+        <input type="file" name="room_<%= room.id %>" accept="image/jpeg,image/png,image/webp" capture="environment" multiple required>
+        <input name="note_<%= room.id %>" placeholder="Заметка: например, «царапина на столе»" maxlength="500">
+      </fieldset>
+    <% } %>
+    <label>Общий комментарий<textarea name="comment" rows="2" maxlength="1000"></textarea></label>
+    <button class="btn">Подписать акт и <%= type === 'checkin' ? 'заселиться' : 'выехать' %></button>
+  </form>
+</section>
+<%- include('../partials/foot') %>

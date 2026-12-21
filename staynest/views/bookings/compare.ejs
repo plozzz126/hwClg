@@ -1,0 +1,24 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Было / стало · бронь №<%= booking.id %></h1>
+  <a href="/bookings/<%= booking.id %>">← к брони</a>
+</div>
+<% if (rooms.length === 0) { %><p class="panel muted">Актов пока нет.</p><% } %>
+<% for (const r of rooms) { %>
+  <section class="panel">
+    <h2 class="mt0"><%= r.room %></h2>
+    <div class="compare">
+      <% for (const [label, photos, act] of [['Было (заселение)', r.before, acts.checkin], ['Стало (выезд)', r.after, acts.checkout]]) { %>
+        <div>
+          <div class="compare__label"><%= label %><% if (act) { %> · <span class="muted"><%= formatDateTime(act.created_at) %></span><% } %></div>
+          <% if (photos.length === 0) { %><div class="compare__empty muted">Нет фото</div><% } %>
+          <% for (const p of photos) { %>
+            <a href="/uploads/<%= p.file_name %>" target="_blank"><img src="/uploads/<%= p.file_name %>" alt="<%= r.room %>"></a>
+          <% } %>
+          <% if (photos[0] && photos[0].note) { %><p class="muted small">Заметка: <%= photos[0].note %></p><% } %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+<%- include('../partials/foot') %>

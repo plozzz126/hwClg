@@ -29,6 +29,7 @@ module.exports = Object.freeze({
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
   maxPhotoMb: num('MAX_PHOTO_MB', 5),
   maxPhotosPerUpload: num('MAX_PHOTOS_PER_UPLOAD', 10),
+  maxActPhotos: num('MAX_ACT_PHOTOS', 40),
   bcryptRounds: num('BCRYPT_ROUNDS', 10),
   pageSize: num('PAGE_SIZE', 12),
 

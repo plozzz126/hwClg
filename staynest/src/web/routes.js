@@ -4,11 +4,13 @@ const { requireAuth, requireRole } = require('./middleware/auth');
 const { notFound } = require('../errors');
 const { createAuthController } = require('./controllers/authController');
 const { createListingController } = require('./controllers/listingController');
+const { createBookingController } = require('./controllers/bookingController');
 
 function createRouter(container, uploader) {
   const router = express.Router();
   const auth = createAuthController(container);
   const listings = createListingController(container);
+  const bookings = createBookingController(container);
   const host = requireRole('host');
 
   // Все :id в путях — положительные целые числа, иначе 404
@@ -33,6 +35,24 @@ function createRouter(container, uploader) {
   router.post('/listings/:id/edit', requireAuth, uploader.photos('photos'), listings.update);
   router.post('/listings/:id/delete', requireAuth, listings.remove);
   router.get('/my/listings', host, listings.myListings);
+
+  // Бронирование и безопасная сделка
+  router.post('/listings/:id/bookings', requireRole('guest'), bookings.create);
+  router.get('/my/bookings', requireAuth, bookings.list);
+  router.get('/bookings/:id', requireAuth, bookings.show);
+  router.post('/bookings/:id/actions/:action', requireAuth, bookings.action);
+  router.get('/bookings/:id/acts/:type', requireAuth, bookings.actForm);
+  router.post('/bookings/:id/acts/:type', requireAuth, uploader.actPhotos(), bookings.submitAct);
+  router.get('/bookings/:id/compare', requireAuth, bookings.compare);
+  router.post('/bookings/:id/dispute', requireAuth, bookings.openDispute);
+  router.post('/bookings/:id/dispute/resolve', requireRole('moderator'), bookings.resolveDispute);
+  router.post('/bookings/:id/reviews', requireAuth, bookings.leaveReview);
+  router.get('/moderator/disputes', requireRole('moderator'), bookings.disputesList);
+
+  // JSON API
+  router.get('/api/bookings/:id', requireAuth, bookings.apiShow);
+  router.get('/api/bookings/:id/events', requireAuth, bookings.apiEvents);
+  router.post('/api/bookings/:id/transitions', requireAuth, bookings.apiTransition);
 
   return router;
 }

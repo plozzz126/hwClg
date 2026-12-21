@@ -1,0 +1,132 @@
+<%- include('../partials/head') %>
+<% const DEPOSIT = { none: 'нет', held: 'удерживается сервисом', refunded: 'возвращён гостю', partially_withheld: 'частично удержан', withheld: 'удержан полностью' }; %>
+<div class="page-head">
+  <div>
+    <h1>Бронь №<%= booking.id %> <%- include('../partials/status', { status: booking.status }) %></h1>
+    <div class="muted"><a href="/listings/<%= booking.listing_id %>"><%= booking.listing_title %></a> · <%= booking.listing_address %>, <%= booking.listing_city %></div>
+  </div>
+  <div class="muted">Вы: <b><%= ROLE_LABELS[role] %></b></div>
+</div>
+
+<div class="booking-layout">
+  <div>
+    <section class="panel">
+      <h2 class="mt0">Детали</h2>
+      <dl class="details">
+        <dt>Даты</dt><dd><%= formatDate(booking.start_date) %> — <%= formatDate(booking.end_date) %> (<%= booking.nights %> <%= plural(booking.nights, 'ночь', 'ночи', 'ночей') %>)</dd>
+        <dt>Гостей</dt><dd><%= booking.guests_count %></dd>
+        <dt>Гость</dt><dd><%= booking.guest_name %></dd>
+        <dt>Хозяин</dt><dd><%= booking.host_name %></dd>
+        <dt>Стоимость</dt><dd><%= formatMoney(booking.total_price) %></dd>
+        <dt>Залог</dt><dd><%= formatMoney(booking.deposit_amount) %> — <%= DEPOSIT[booking.deposit_status] %>
+          <% if (booking.deposit_withheld) { %>(хозяину <%= formatMoney(booking.deposit_withheld) %>)<% } %></dd>
+        <% if (booking.status === 'pending' && booking.hold_expires_at) { %>
+          <dt>Удержание дат</dt><dd>до <%= formatDateTime(booking.hold_expires_at) %> <span class="muted" data-countdown="<%= booking.hold_expires_at %>"></span></dd>
+        <% } %>
+        <% if (booking.status === 'checked_out' && booking.deposit_refund_at) { %>
+          <dt>Автовозврат залога</dt><dd><%= formatDateTime(booking.deposit_refund_at) %> <span class="muted" data-countdown="<%= booking.deposit_refund_at %>"></span></dd>
+        <% } %>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2 class="mt0">Действия</h2>
+      <% if (actions.length === 0) { %><p class="muted">Сейчас от вас ничего не требуется.</p><% } %>
+      <div class="actions">
+        <% for (const a of actions) { %>
+          <% if (BUTTON_ACTIONS.has(a.action)) { %>
+            <form method="post" action="/bookings/<%= booking.id %>/actions/<%= a.action %>" class="inline"
+              <% if (a.action === 'cancel') { %>data-confirm="Отменить бронь?"<% } %>>
+              <button class="btn <%= a.action === 'cancel' ? 'btn--ghost' : '' %>"><%= a.label %></button>
+            </form>
+          <% } else if (a.action === 'check_in') { %>
+            <a class="btn" href="/bookings/<%= booking.id %>/acts/checkin">Заселиться: заполнить акт</a>
+          <% } else if (a.action === 'check_out') { %>
+            <a class="btn" href="/bookings/<%= booking.id %>/acts/checkout">Выехать: заполнить акт</a>
+          <% } %>
+        <% } %>
+      </div>
+
+      <% if (actions.some((a) => a.action === 'open_dispute') && booking.deposit_amount > 0) { %>
+        <details class="sub">
+          <summary>Есть претензии? Открыть спор по залогу</summary>
+          <form method="post" action="/bookings/<%= booking.id %>/dispute" class="form">
+            <label>Что случилось<textarea name="reason" rows="3" required minlength="10"></textarea></label>
+            <label>Сумма претензии, ₽ (не больше <%= formatMoney(booking.deposit_amount) %>)
+              <input type="number" name="claimAmount" min="1" max="<%= booking.deposit_amount %>" required></label>
+            <button class="btn btn--warn">Открыть спор</button>
+          </form>
+        </details>
+      <% } %>
+
+      <% if (dispute) { %>
+        <div class="sub">
+          <h3>Спор по залогу <span class="muted">(<%= dispute.status === 'open' ? 'открыт' : 'решён' %>)</span></h3>
+          <p><b>Претензия хозяина:</b> <%= formatMoney(dispute.claim_amount) %> — <%= dispute.reason %></p>
+          <% if (dispute.status === 'resolved') { %>
+            <p><b>Решение модератора (<%= dispute.resolved_by_name %>):</b> хозяину <%= formatMoney(dispute.withheld_amount) %>. <%= dispute.resolution %></p>
+          <% } %>
+          <% if (actions.some((a) => a.action === 'resolve_dispute')) { %>
+            <p><a href="/bookings/<%= booking.id %>/compare">Посмотреть фото «было / стало» →</a></p>
+            <form method="post" action="/bookings/<%= booking.id %>/dispute/resolve" class="form">
+              <label>Сумма из залога хозяину, ₽ (0 — всё вернуть гостю)
+                <input type="number" name="withheldAmount" min="0" max="<%= booking.deposit_amount %>" value="0" required></label>
+              <label>Обоснование решения<textarea name="resolution" rows="3" required minlength="10"></textarea></label>
+              <button class="btn">Вынести решение</button>
+            </form>
+          <% } %>
+        </div>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <h2 class="mt0">Фото-акты</h2>
+      <% for (const [type, label] of [['checkin', 'Акт заселения'], ['checkout', 'Акт выезда']]) { const act = acts[type]; %>
+        <p><b><%= label %>:</b>
+          <% if (act) { %>составлен <%= formatDateTime(act.created_at) %>, фото: <%= act.photos.length %><% if (act.comment) { %> · «<%= act.comment %>»<% } %>
+          <% } else { %><span class="muted">ещё нет</span><% } %></p>
+      <% } %>
+      <% if (acts.checkin) { %><a class="btn btn--ghost" href="/bookings/<%= booking.id %>/compare">Сравнить «было / стало»</a><% } %>
+    </section>
+
+    <section class="panel">
+      <h2 class="mt0">Отзывы</h2>
+      <% if (reviews.length === 0) { %><p class="muted">Отзывов пока нет.</p><% } %>
+      <% for (const r of reviews) { %>
+        <div class="review">
+          <% if (r.hidden) { %>
+            <i class="muted"><%= r.author_role === 'guest' ? 'Гость' : 'Хозяин' %> оставил отзыв. Он откроется, когда вы оставите свой или истечёт срок.</i>
+          <% } else { %>
+            <b><%= '★'.repeat(r.rating) %><span class="muted"><%= '★'.repeat(5 - r.rating) %></span></b>
+            <%= r.author_name %> (<%= r.author_role === 'guest' ? 'гость' : 'хозяин' %>)
+            <% if (!r.published_at) { %><span class="badge badge--pending">виден только вам</span><% } %>
+            <p class="pre"><%= r.text %></p>
+          <% } %>
+        </div>
+      <% } %>
+      <% if (reviewCheck.ok) { %>
+        <form method="post" action="/bookings/<%= booking.id %>/reviews" class="form">
+          <label>Оценка
+            <select name="rating"><% for (let i = 5; i >= 1; i--) { %><option value="<%= i %>"><%= '★'.repeat(i) %></option><% } %></select></label>
+          <label>Ваш отзыв о <%= role === 'guest' ? 'квартире и хозяине' : 'госте' %><textarea name="text" rows="3" required minlength="10"></textarea></label>
+          <button class="btn">Оставить отзыв</button>
+          <p class="muted small">Отзыв «слепой»: вторая сторона увидит его, только когда напишет свой<% if (booking.review_deadline) { %> или после <%= formatDateTime(booking.review_deadline) %><% } %>.</p>
+        </form>
+      <% } %>
+    </section>
+  </div>
+
+  <aside class="panel">
+    <h2 class="mt0">Таймлайн</h2>
+    <ol class="timeline">
+      <% for (const e of timeline) { %>
+        <li class="timeline__item timeline__item--<%= e.type %>">
+          <div class="timeline__meta"><%= formatDateTime(e.created_at) %> · <%= e.actor_role === 'system' ? 'система' : `${e.actor_name || ''} (${ROLE_LABELS[e.actor_role]})` %></div>
+          <% if (e.to_status) { %><div><%- include('../partials/status', { status: e.to_status }) %></div><% } %>
+          <div><%= e.message %></div>
+        </li>
+      <% } %>
+    </ol>
+  </aside>
+</div>
+<%- include('../partials/foot') %>
