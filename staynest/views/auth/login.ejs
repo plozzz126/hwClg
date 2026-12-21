@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<section class="panel narrow">
+  <h1>Вход</h1>
+  <% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+  <form method="post" action="/login" class="form">
+    <input type="hidden" name="next" value="<%= values.next || '' %>">
+    <label>Email<input type="email" name="email" value="<%= values.email || '' %>" required></label>
+    <%- include('../partials/field-error', { name: 'email' }) %>
+    <label>Пароль<input type="password" name="password" required></label>
+    <%- include('../partials/field-error', { name: 'password' }) %>
+    <button class="btn">Войти</button>
+  </form>
+  <p class="muted">Нет аккаунта? <a href="/register">Зарегистрируйтесь</a></p>
+</section>
+<%- include('../partials/foot') %>

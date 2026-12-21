@@ -1,0 +1,43 @@
+<%- include('../partials/head') %>
+<section class="panel">
+  <h1><%= title %></h1>
+  <% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+  <form method="post" enctype="multipart/form-data" class="form form--wide"
+        action="<%= listing ? `/listings/${listing.id}/edit` : '/listings' %>">
+    <label>Заголовок<input name="title" value="<%= values.title || '' %>" required maxlength="120"></label>
+    <%- include('../partials/field-error', { name: 'title' }) %>
+    <label>Описание<textarea name="description" rows="5" required><%= values.description || '' %></textarea></label>
+    <%- include('../partials/field-error', { name: 'description' }) %>
+    <div class="row">
+      <label>Город<input name="city" value="<%= values.city || '' %>" required></label>
+      <label>Адрес<input name="address" value="<%= values.address || '' %>" required></label>
+    </div>
+    <%- include('../partials/field-error', { name: 'city' }) %><%- include('../partials/field-error', { name: 'address' }) %>
+    <div class="row">
+      <label>Цена за ночь, ₽<input type="number" min="1" name="price_per_night" value="<%= values.price_per_night || '' %>" required></label>
+      <label>Максимум гостей<input type="number" min="1" max="50" name="max_guests" value="<%= values.max_guests || '' %>" required></label>
+      <label>Залог, ₽<input type="number" min="0" name="deposit_amount" value="<%= values.deposit_amount ?? '' %>"></label>
+    </div>
+    <%- include('../partials/field-error', { name: 'price_per_night' }) %>
+    <%- include('../partials/field-error', { name: 'max_guests' }) %>
+    <%- include('../partials/field-error', { name: 'deposit_amount' }) %>
+    <label>Правила дома<textarea name="house_rules" rows="3"><%= values.house_rules || '' %></textarea></label>
+    <%- include('../partials/field-error', { name: 'house_rules' }) %>
+    <label>Комнаты для фото-акта (по одной на строку)<textarea name="rooms" rows="4" required><%= values.rooms || '' %></textarea></label>
+    <%- include('../partials/field-error', { name: 'rooms' }) %>
+
+    <% if (listing && listing.photos.length) { %>
+      <fieldset>
+        <legend>Текущие фото (отметьте, чтобы удалить)</legend>
+        <div class="thumbs">
+          <% for (const p of listing.photos) { %>
+            <label class="thumb"><img src="/uploads/<%= p.file_name %>" alt=""><input type="checkbox" name="removePhotos" value="<%= p.id %>"> удалить</label>
+          <% } %>
+        </div>
+      </fieldset>
+    <% } %>
+    <label>Фото (JPG/PNG/WEBP, до <%= maxPhotos %> шт.)<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple <%= listing ? '' : 'required' %>></label>
+    <button class="btn"><%= listing ? 'Сохранить' : 'Опубликовать' %></button>
+  </form>
+</section>
+<%- include('../partials/foot') %>

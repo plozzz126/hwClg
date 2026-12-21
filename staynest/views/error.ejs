@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<section class="panel center">
+  <h1><%= status %></h1>
+  <p><%= message %></p>
+  <% if (details) { %><ul class="left"><% for (const d of Object.values(details)) { %><li><%= d %></li><% } %></ul><% } %>
+  <a class="btn" href="/">На главную</a>
+</section>
+<%- include('partials/foot') %>
