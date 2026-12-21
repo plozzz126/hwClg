@@ -35,7 +35,9 @@ module.exports = Object.freeze({
 
   // Бизнес-правила
   holdMinutes: num('HOLD_MINUTES', 30),
-  depositRefundHours: num('DEPOSIT_REFUND_HOURS', 48),
+  // Автовозврат залога: DEPOSIT_REFUND_MINUTES (удобно для демо) важнее DEPOSIT_REFUND_HOURS
+  depositRefundMinutes: num('DEPOSIT_REFUND_MINUTES', num('DEPOSIT_REFUND_HOURS', 48) * 60),
+  minActPhotos: num('MIN_ACT_PHOTOS', 3),
   reviewWindowDays: num('REVIEW_WINDOW_DAYS', 14),
   maxNights: num('MAX_NIGHTS', 60),
 

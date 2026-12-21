@@ -5,12 +5,12 @@ const { badRequest, conflict } = require('../errors');
 const stateMachine = require('./bookingStateMachine');
 
 const ACT_TYPES = Object.freeze({
-  checkin: { action: 'check_in', label: 'Акт заселения' },
-  checkout: { action: 'check_out', label: 'Акт выезда' },
+  checkin: { action: 'checkin', label: 'Акт заселения' },
+  checkout: { action: 'checkout', label: 'Акт выезда' },
 });
 const MAX_NOTE = 500;
 
-function createActService({ db, repos, clock, bookingService, fileStorage }) {
+function createActService({ db, repos, clock, config, bookingService, fileStorage }) {
   const { acts: actRepo, listings: listingRepo } = repos;
 
   function typeOrFail(type) {
@@ -37,6 +37,9 @@ function createActService({ db, repos, clock, bookingService, fileStorage }) {
         const rooms = listingRepo.listRooms(booking.listing_id);
         if (String(comment).length > 1000) throw badRequest('Комментарий не длиннее 1000 символов');
 
+        if (photos.length < config.minActPhotos) {
+          throw badRequest(`${meta.label}: нужно минимум ${config.minActPhotos} фото, загружено ${photos.length}`);
+        }
         const missing = rooms.filter((room) => !photos.some((p) => p.roomId === room.id));
         if (missing.length > 0) {
           throw badRequest(`${meta.label}: нет фото комнат — ${missing.map((r) => r.name).join(', ')}`);
@@ -49,7 +52,8 @@ function createActService({ db, repos, clock, bookingService, fileStorage }) {
           for (const room of rooms) {
             const note = String(notes[room.id] || '').trim().slice(0, MAX_NOTE);
             for (const p of photos.filter((ph) => ph.roomId === room.id)) {
-              actRepo.addPhoto({ actId, roomName: room.name, fileName: p.fileName, note });
+              // время съёмки — серверное: браузерным часам доверять нельзя
+              actRepo.addPhoto({ actId, roomName: room.name, fileName: p.fileName, note, takenAt: createdAt });
             }
           }
           // Переход проверит статус и роль; при ошибке откатится и акт
@@ -73,7 +77,12 @@ function createActService({ db, repos, clock, bookingService, fileStorage }) {
       const pick = (act, room) => (act ? act.photos.filter((p) => p.room_name === room) : []);
       return {
         acts,
-        rooms: roomNames.map((room) => ({ room, before: pick(acts.checkin, room), after: pick(acts.checkout, room) })),
+        rooms: roomNames.map((room) => {
+          const before = pick(acts.checkin, room);
+          const after = pick(acts.checkout, room);
+          // комната без пары подсвечивается на странице сравнения
+          return { room, before, after, paired: before.length > 0 && after.length > 0 };
+        }),
       };
     },
   };

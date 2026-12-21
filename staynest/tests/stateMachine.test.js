@@ -7,13 +7,13 @@ test('машина состояний: полный путь брони до з�
   let status = 'pending';
   status = sm.assertTransition(status, 'confirm', 'host');
   assert.equal(status, 'held');
-  status = sm.assertTransition(status, 'check_in', 'guest', { checkinAct: true });
+  status = sm.assertTransition(status, 'checkin', 'guest', { checkinAct: true });
   assert.equal(status, 'active');
-  status = sm.assertTransition(status, 'check_out', 'guest', { checkoutAct: true });
+  status = sm.assertTransition(status, 'checkout', 'guest', { checkoutAct: true });
   assert.equal(status, 'checked_out');
   assert.equal(sm.assertTransition(status, 'release_deposit', 'system'), 'completed');
   assert.equal(sm.assertTransition(status, 'open_dispute', 'host'), 'disputed');
-  assert.equal(sm.assertTransition('disputed', 'resolve_dispute', 'moderator'), 'completed');
+  assert.equal(sm.assertTransition('disputed', 'resolve', 'moderator'), 'completed');
 });
 
 test('машина состояний: чужая роль → 403 с понятным сообщением', () => {
@@ -23,11 +23,11 @@ test('машина состояний: чужая роль → 403 с понят
     assert.match(err.message, /может выполнить только: хозяин/);
     return true;
   });
-  assert.throws(() => sm.assertTransition('disputed', 'resolve_dispute', 'host'), { status: 403 });
+  assert.throws(() => sm.assertTransition('disputed', 'resolve', 'host'), { status: 403 });
 });
 
 test('машина состояний: неверный статус → 409, из финальных статусов выхода нет', () => {
-  assert.throws(() => sm.assertTransition('pending', 'check_in', 'guest', { checkinAct: true }), {
+  assert.throws(() => sm.assertTransition('pending', 'checkin', 'guest', { checkinAct: true }), {
     status: 409, code: 'WRONG_STATUS',
   });
   for (const status of sm.FINAL_STATUSES) {
@@ -38,8 +38,8 @@ test('машина состояний: неверный статус → 409, и
 });
 
 test('машина состояний: без акта заселиться и выехать нельзя', () => {
-  assert.throws(() => sm.assertTransition('held', 'check_in', 'guest', {}), { code: 'REQUIREMENT_MISSING' });
-  assert.throws(() => sm.assertTransition('active', 'check_out', 'guest', { checkoutAct: false }), /акта выезда/);
+  assert.throws(() => sm.assertTransition('held', 'checkin', 'guest', {}), { code: 'REQUIREMENT_MISSING' });
+  assert.throws(() => sm.assertTransition('active', 'checkout', 'guest', { checkoutAct: false }), /акта выезда/);
 });
 
 test('машина состояний: неизвестное действие и список доступных кнопок', () => {

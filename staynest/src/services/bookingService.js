@@ -1,7 +1,7 @@
 'use strict';
 const { validate } = require('../validation');
 const { badRequest, forbidden, notFound } = require('../errors');
-const { diffDays, today, addMinutesIso, addHoursIso, addDaysIso } = require('../utils/dates');
+const { diffDays, today, addMinutesIso, addDaysIso } = require('../utils/dates');
 const stateMachine = require('./bookingStateMachine');
 
 const CREATE_SCHEMA = {
@@ -35,13 +35,14 @@ function createBookingService({ db, repos, clock, config, availability }) {
       fields: { hold_expires_at: null },
       message: `Хозяин не подтвердил бронь за ${config.holdMinutes} мин. — удержание дат снято автоматически`,
     }),
-    check_in: () => ({ fields: {}, message: 'Гость заселился. Акт заселения сохранён' }),
-    check_out: (b, now) => {
-      const refundAt = addHoursIso(now, config.depositRefundHours);
+    checkin: () => ({ fields: {}, message: 'Гость заселился. Акт заселения сохранён' }),
+    checkout: (b, now) => {
+      const refundAt = addMinutesIso(now, config.depositRefundMinutes);
+      const wait = config.depositRefundMinutes % 60 ? `${config.depositRefundMinutes} мин.` : `${config.depositRefundMinutes / 60} ч.`;
       return {
         fields: { deposit_refund_at: refundAt, review_deadline: addDaysIso(now, config.reviewWindowDays) },
         message: b.deposit_amount > 0
-          ? `Гость выехал. Акт выезда сохранён. Залог вернётся автоматически через ${config.depositRefundHours} ч., если хозяин не откроет спор`
+          ? `Гость выехал. Акт выезда сохранён. Залог вернётся автоматически через ${wait}, если хозяин не откроет спор`
           : 'Гость выехал. Акт выезда сохранён',
       };
     },
@@ -55,7 +56,7 @@ function createBookingService({ db, repos, clock, config, availability }) {
       fields: { deposit_refund_at: null },
       message: `Хозяин открыл спор по залогу на ${money(payload.claimAmount)}: ${payload.reason}`,
     }),
-    resolve_dispute: (b, now, payload) => {
+    resolve: (b, now, payload) => {
       const withheld = payload.withheldAmount;
       const status = withheld === 0 ? 'refunded' : withheld >= b.deposit_amount ? 'withheld' : 'partially_withheld';
       return {
@@ -68,7 +69,7 @@ function createBookingService({ db, repos, clock, config, availability }) {
   // Эти переходы несут данные (причина, суммы) и выполняются только через свой сервис
   const PAYLOAD_REQUIRED = {
     open_dispute: ['reason', 'claimAmount'],
-    resolve_dispute: ['withheldAmount', 'resolution'],
+    resolve: ['withheldAmount', 'resolution'],
   };
 
   function getOrFail(id) {

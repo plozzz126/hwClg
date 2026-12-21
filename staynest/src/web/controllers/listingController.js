@@ -1,6 +1,7 @@
 'use strict';
 const { AppError, ValidationError } = require('../../errors');
 const { fileNames } = require('../middleware/upload');
+const { DEFAULT_ROOM_CHECKLIST } = require('../../services/listingService');
 
 function createListingController({ services, config }) {
   const { listings } = services;
@@ -52,7 +53,7 @@ function createListingController({ services, config }) {
     },
 
     newForm(req, res) {
-      renderForm(res, { values: { rooms: 'Гостиная\nСпальня\nКухня\nВанная' } });
+      renderForm(res, { values: { rooms: DEFAULT_ROOM_CHECKLIST.join('\n') } });
     },
 
     create(req, res) {

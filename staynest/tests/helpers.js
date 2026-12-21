@@ -14,7 +14,7 @@ function setup({ now = TEST_NOW, config: overrides = {} } = {}) {
   const db = openDatabase(':memory:');
   migrate(db);
   const clock = fakeClock(now);
-  const config = { ...baseConfig, bcryptRounds: 4, holdMinutes: 30, depositRefundHours: 48, reviewWindowDays: 14, maxNights: 60, ...overrides };
+  const config = { ...baseConfig, bcryptRounds: 4, holdMinutes: 30, depositRefundMinutes: 48 * 60, minActPhotos: 3, reviewWindowDays: 14, maxNights: 60, ...overrides };
   const container = createContainer({ config, db, clock, fileStorage: nullFileStorage });
 
   let counter = 0;
